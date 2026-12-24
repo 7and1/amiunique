@@ -10,17 +10,18 @@
   "kind": "cloudflare",
   "known_warnings": [
     "Static Next.js bootstrap requires script-src 'unsafe-inline'",
-    "CI setup actions still emit Node 20 deprecation annotations (runtime already on Node 22)"
+    "CI setup actions still emit Node 20 deprecation annotations (runtime already on Node 22)",
+    "Security Check dependency audit failing since at least 2026-10-21"
   ],
-  "last_known_good": "2026-07-26 single-page scan experience + SEO/GEO release: consent-gated inline scan, stats snapshot prerender, llms.txt/_redirects/robots AI rules, D1 0003 pre-aggregation applied, 23/23 Chrome production acceptance",
+  "last_known_good": "2026-12-24 analysis service connected (3afab65), privacy policy updated, live scan and deletion request verified",
   "latest_smoke_artifacts": [
     "/Users/openclaw/artifacts/oc-amiunique-9d723bfb/prod-20260726-spa"
   ],
   "openclaw_project": "oc-amiunique-9d723bfb",
   "openclaw_role": "local testing, preview, browser QA, and artifact collection",
   "operator_notes": [
-    "Worker version c967240a-6a0b-4373-ad50-e0e577441743",
-    "Pages deployment 18c04532 (https://18c04532.amiunique.pages.dev)",
+    "Worker version 4ace2332-3929-45a5-b797-f460e63a0add",
+    "Pages deployment da01f308 (https://da01f308.amiunique.pages.dev)",
     "D1 time-travel bookmark pre-0003: 00009bf9-00000166-000050b4-535f637783d422b3e7ff1bacc75dc230",
     "Security Check green; Dependabot queue cleared 2026-07-27 (actions majors merged, npm batch c1ae478, TS7 declined via ignore directive)",
     "Dependabot auto-merge live (patch/minor): approve+merge via AUTOMERGE_PAT so merges trigger CD (GITHUB_TOKEN merges skip on:push — bit us 2026-07-28); majors manual. Protection: 1 review + 3 required Security Check jobs."
@@ -43,5 +44,5 @@
     "machine": "ops/current-state.json"
   },
   "status_rule": "Confirm historical deployment from recorded state, public URLs, and smoke evidence before drawing conclusions from current authentication.",
-  "updated_at": "2026-07-29T10:05:00Z"
+  "updated_at": "2026-12-24T16:05:00Z"
 }

@@ -19,13 +19,24 @@ Current production-state summary. Keep this file short and factual.
   theme toggle), SEO/GEO surfaces live (stats-snapshot prerender, llms.txt, _redirects 301s,
   robots AI-crawler rules, FAQ/TechArticle/Dataset JSON-LD), D1 migration 0003 applied
   (stats pre-aggregation + daily_stats backfill), 23/23 Chrome production acceptance
-- Worker version: `955ac6bd-5aea-4087-ba0e-cefa589fd23f`
-- Pages deployment: `40acd5d0` (https://40acd5d0.amiunique.pages.dev)
+- Worker version: `4ace2332-3929-45a5-b797-f460e63a0add`
+- Pages deployment: `da01f308` (https://da01f308.amiunique.pages.dev)
 - D1 rollback bookmark (pre-0003): `00009bf9-00000166-000050b4-535f637783d422b3e7ff1bacc75dc230`
 - Latest smoke artifacts:
   - `/Users/openclaw/artifacts/oc-amiunique-9d723bfb/prod-20260726-spa`
 
+## Analysis Service
+
+- Since 2026-12-24 every full scan is also sent, after the response, to an analysis service that we run. It needs the
+  Worker secrets `PRIVATE_ORIGIN` and `CONSUMER_KEY` and the variable `STORE_OBSERVATIONS`.
+- `visits.raw_json` keeps only its reference (`core_ref`). The hourly deletion job deletes the service's copy first; if
+  that fails, the request stays pending and the visits stay in place.
+- The service key expires on 2027-06-22. Rotate it before then, or deletion requests stop completing.
+- The site's own scoring is unchanged. `[core-analysis]` log lines compare the two scorers.
+
 ## Known Warnings
+
+- The Security Check workflow's dependency audit has failed since at least 2026-10-21.
 
 - The static Next.js bootstrap currently requires `script-src 'unsafe-inline'`; all other script sources are restricted to self.
 - CI setup actions still emit Node 20 deprecation annotations; the job runtimes are on Node 22

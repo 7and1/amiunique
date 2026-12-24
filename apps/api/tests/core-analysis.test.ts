@@ -11,6 +11,7 @@ const ORIGIN = 'https://analysis.example.test';
 const KEY = 'test-key';
 const REF = `bronze.h1:${'a'.repeat(64)}`;
 const CLIENT_IP = '203.0.113.7';
+const SUBMISSION_ID = crypto.randomUUID();
 
 const fingerprint = {
   hw_canvas_hash: 'abc123',
@@ -114,7 +115,7 @@ async function scan(body: unknown, db = createDB(), env: object = makeEnv(db)) {
         'Content-Type': 'application/json',
         'Content-Length': String(payload.length),
         'CF-Connecting-IP': CLIENT_IP,
-        'Idempotency-Key': '4d9c3c28-18f3-4e3e-92ba-7984e554f45e',
+        'Idempotency-Key': SUBMISSION_ID,
       },
       body: payload,
     }),
