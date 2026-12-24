@@ -14,7 +14,7 @@ const DIMENSION_GROUPS = [
 ];
 
 /** Stub /api/analyze (and its CORS preflight) and count real POSTs. */
-async function stubAnalyze(page: Page, counter: { posts: number }) {
+async function stubAnalyze(page: Page, counter: { posts: number; body?: string | null }) {
   await page.route('**/api/analyze', route => {
     if (route.request().method() === 'OPTIONS') {
       return route.fulfill({
@@ -27,6 +27,7 @@ async function stubAnalyze(page: Page, counter: { posts: number }) {
       });
     }
     counter.posts += 1;
+    counter.body = route.request().postData();
     return route.fulfill({
       status: 200,
       headers: { 'access-control-allow-origin': '*' },
@@ -40,7 +41,7 @@ test.describe('click-gated inline scan flow', () => {
   test('collects only after click, shows real progress, renders the dashboard', async ({
     page,
   }) => {
-    const counter = { posts: 0 };
+    const counter: { posts: number; body?: string | null } = { posts: 0 };
     await stubAnalyze(page, counter);
 
     await page.goto('/');
@@ -60,6 +61,12 @@ test.describe('click-gated inline scan flow', () => {
       timeout: 45_000,
     });
     expect(counter.posts).toBe(1);
+
+    // The second signal set travels in the same request, inside the API body limit.
+    const { core_signals: core } = JSON.parse(counter.body ?? '{}');
+    expect(core?.schema).toBe('signals.v1');
+    expect(core.signals.navigator.user_agent).toBeTruthy();
+    expect(new TextEncoder().encode(counter.body!).byteLength).toBeLessThan(50 * 1024);
 
     // All nine dimension groups, including WebRTC, are present.
     for (const group of DIMENSION_GROUPS) {

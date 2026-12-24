@@ -151,6 +151,8 @@ jobs:
           [env.production.vars]
           ENVIRONMENT = "production"
           IPBOT_API_ORIGIN = "${{ secrets.IPBOT_API_ORIGIN }}"
+          # PRIVATE_ORIGIN and CONSUMER_KEY are Worker secrets (wrangler secret put).
+          STORE_OBSERVATIONS = "true"
 
           [[env.production.d1_databases]]
           binding = "DB"

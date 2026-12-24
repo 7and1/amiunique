@@ -3,11 +3,11 @@
  */
 
 import type {
-  FingerprintData,
   AnalysisResult,
   GlobalStats,
   SelfIPIntelReport,
 } from '@amiunique/core';
+import type { ScanSubmission } from './core-signals';
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -102,7 +102,7 @@ const ANALYZE_RETRY_ATTEMPTS = 3;
  * Uses retry logic with exponential backoff for reliability
  */
 export async function analyzeFingerprint(
-  data: FingerprintData,
+  data: ScanSubmission,
   submissionId = crypto.randomUUID()
 ): Promise<AnalysisResult> {
   const response = await fetchWithTimeout(

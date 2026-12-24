@@ -122,6 +122,12 @@ export function HeroSection({ onScanRequest }: HeroSectionProps) {
                   Runs only when you click — nothing is collected before that. ~5 seconds, signals
                   read locally; only derived hashes leave your browser.
                 </p>
+                <p className="text-xs text-muted-foreground">
+                  Scans are stored without your IP address and may be used in public statistics.{' '}
+                  <a href="/legal/privacy/" className="underline underline-offset-2">
+                    Privacy policy
+                  </a>
+                </p>
               </div>
               <LiveCounter
                 baseline={totalFingerprints}

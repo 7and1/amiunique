@@ -14,7 +14,7 @@ export default function PrivacyPage() {
         <div className="text-center mb-12">
           <Shield className="w-12 h-12 mx-auto text-primary-500 mb-4" />
           <h1 className="text-3xl font-bold mb-2">Privacy Policy</h1>
-          <p className="text-muted-foreground">Last updated: July 17, 2026</p>
+          <p className="text-muted-foreground">Last updated: December 24, 2026</p>
         </div>
 
         <div className="prose prose-slate dark:prose-invert max-w-none">
@@ -81,6 +81,25 @@ export default function PrivacyPage() {
           </section>
 
           <section className="mb-12">
+            <h2 className="text-xl font-semibold mb-4">Our Analysis Service</h2>
+            <p className="text-muted-foreground mb-4">
+              Full scans are also checked by an analysis service that we run on our own server. Our
+              Worker sends it your connection IP, browser signals and connection details such as the
+              TLS version. Your browser never contacts it directly. The service uses the IP only
+              while it handles the request, which includes the IPBot lookup described above. It does
+              not write the IP, or a hash of it, to its database. To limit duplicates and abuse, it
+              keeps keys derived from the IP with a random daily salt for up to 24 hours.
+            </p>
+            <p className="text-muted-foreground">
+              It stores the result of a full scan for up to 30 days: one-way fingerprint hashes, the
+              verdict, and general values such as browser family, operating system, graphics card,
+              screen size, CPU cores, memory, time zone, language and connection protocol. It also
+              adds them to daily counts, including how often each fingerprint hash was seen. We keep
+              those counts for up to 13 months.
+            </p>
+          </section>
+
+          <section className="mb-12">
             <h2 className="text-xl font-semibold mb-4">WebRTC Leak Test</h2>
             <p className="text-muted-foreground">
               When you start a full fingerprint scan, your browser contacts Google&apos;s public
@@ -124,12 +143,23 @@ export default function PrivacyPage() {
           </section>
 
           <section className="mb-12">
+            <h2 className="text-xl font-semibold mb-4">Public Statistics</h2>
+            <p className="text-muted-foreground">
+              We may publish aggregate statistics from these counts, such as the share of scans with
+              a given screen size, on this site or on another site that we run. We publish a value
+              only when at least 20 scans share it. We do not publish individual scan records or
+              lists of fingerprint hashes.
+            </p>
+          </section>
+
+          <section className="mb-12">
             <h2 className="text-xl font-semibold mb-4">Data Retention</h2>
             <p className="text-muted-foreground">
-              Fingerprint data is retained for 90 days for statistical analysis. After this period,
-              individual records are deleted, but aggregate statistics are preserved. Completed
-              deletion receipts contain no submitted hash or email and are removed after 30 days.
-              You can request earlier deletion of your data at any time.
+              We keep fingerprint records in this site&apos;s database for 90 days and in our
+              analysis service for up to 30 days. After that, individual records are deleted and
+              aggregate statistics remain; the analysis service keeps its daily counts for up to 13
+              months. Completed deletion receipts contain no submitted hash or email and are removed
+              after 30 days. You can request earlier deletion of your data at any time.
             </p>
           </section>
 
@@ -146,7 +176,9 @@ export default function PrivacyPage() {
                 <strong>Right to Access:</strong> Request a copy of your stored fingerprint data.
               </li>
               <li>
-                <strong>Right to Deletion:</strong> Request complete deletion of your data.
+                <strong>Right to Deletion:</strong> Request deletion of your fingerprint records.
+                This covers this site&apos;s database and our analysis service. Daily counts that
+                were already recorded may remain until they expire.
               </li>
               <li>
                 <strong>Right to Object:</strong> Contact us if you object to processing or want

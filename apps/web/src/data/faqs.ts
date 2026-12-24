@@ -38,7 +38,7 @@ export const faqs: FAQ[] = [
   {
     question: 'Do you store my IP address?',
     answer:
-      'No. Your raw IP address is never stored — not even in hashed form. We keep only derived summaries such as network risk context. Fingerprints are retained for a maximum of 90 days, and you can request deletion at any time at /legal/opt-out.',
+      'No. We never write your IP address, or a hash of it, to our databases. Short-lived cache keys derived from it expire within 24 hours. Fingerprint records are kept for up to 90 days, and you can request deletion at any time at /legal/opt-out.',
   },
   {
     question: 'Is this test free?',

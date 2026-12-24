@@ -56,7 +56,7 @@ const ipFaqs = [
   {
     question: 'Does AmiUnique store my IP address?',
     answer:
-      'No. Your raw IP address is never stored — not even in hashed form. The report on this page is generated for your current connection only, and the database keeps just derived summaries such as a network risk band.',
+      'No. We never write your IP address, or a hash of it, to our databases. Short-lived cache keys derived from it expire within 24 hours. The report on this page is generated for your current connection only, and the database keeps just derived summaries such as a network risk band.',
   },
   {
     question: 'Can I look up someone else’s IP address here?',

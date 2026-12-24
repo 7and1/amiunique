@@ -26,6 +26,15 @@ export interface Env {
 
   /** IPBot API key, sent as X-API-Key (wrangler secret - never commit) */
   IPBOT_API_KEY?: string;
+
+  /** Analysis service origin (wrangler secret - never commit; skipped when unset) */
+  PRIVATE_ORIGIN?: string;
+
+  /** Analysis service key (wrangler secret - never commit) */
+  CONSUMER_KEY?: string;
+
+  /** "true" asks the analysis service to store full scans */
+  STORE_OBSERVATIONS?: string;
 }
 
 /**

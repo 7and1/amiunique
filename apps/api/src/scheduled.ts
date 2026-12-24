@@ -7,6 +7,7 @@
  */
 
 import type { Env } from './types/env.js';
+import { deleteCoreObservations } from './lib/core-analysis.js';
 import {
   computeAllDistributions,
   upsertDailyStats,
@@ -24,9 +25,8 @@ const STUCK_RETRY_THRESHOLD = 3;
  * Process pending deletion requests
  * Deletes visits matching the specified hash and marks request as completed
  */
-async function processDeletionRequests(
-  db: D1Database
-): Promise<{ processed: number; errors: number }> {
+async function processDeletionRequests(env: Env): Promise<{ processed: number; errors: number }> {
+  const db = env.DB;
   let processed = 0;
   let errors = 0;
 
@@ -77,6 +77,21 @@ async function processDeletionRequests(
             .run();
           continue;
         }
+
+        // Delete the analysis service's copies first. A failure throws, so the request
+        // stays pending and the visits, which hold the references, stay for the retry.
+        const coreRefs = await db
+          .prepare(
+            `SELECT DISTINCT json_extract(raw_json, '$.core_ref') AS ref
+             FROM visits
+             WHERE ${hashColumn} = ? AND json_extract(raw_json, '$.core_ref') IS NOT NULL`
+          )
+          .bind(request.hash_value)
+          .all<{ ref: string }>();
+        await deleteCoreObservations(
+          env,
+          coreRefs.results.map(row => row.ref)
+        );
 
         // Delete matching visits using validated column name
         // Note: Column name is from trusted constant, only value is parameterized
@@ -383,7 +398,7 @@ export async function handleScheduled(
   // Determine which job to run based on cron pattern
   if (cronPattern === '0 * * * *') {
     // Hourly: Process deletion requests
-    const result = await processDeletionRequests(db);
+    const result = await processDeletionRequests(env);
     console.log(
       `Deletion processing complete: ${result.processed} processed, ${result.errors} errors`
     );

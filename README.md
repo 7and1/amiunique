@@ -19,7 +19,10 @@ parameter and cannot be used as an arbitrary-IP lookup proxy.
 
 ## Privacy boundaries
 
-- D1 stores neither a raw connection IP nor an IP hash.
+- No database stores a connection IP or a hash of it. Short-lived cache keys derived from it expire
+  within 24 hours.
+- Full scans are also checked by an analysis service that we run. It stores hashes and general values
+  for up to 30 days and daily counts for up to 13 months; deletion requests cover it too.
 - Raw WebRTC candidate addresses are removed before persistence and before the analysis response.
 - Stored fingerprint rows expire after 90 days.
 - Completed deletion requests scrub the submitted hash and are removed after 30 days.

@@ -20,6 +20,7 @@ import { requireClientIP } from '../middleware/require-client-ip.js';
 import { getClientIP, isValidIP } from '../lib/ip-utils.js';
 import { lookupIP, summarizeIPIntel, type IPIntelResult } from '../lib/ipbot.js';
 import { buildConsistencyReport } from '../lib/cross-check.js';
+import { readCoreSignals, runCoreAnalysis } from '../lib/core-analysis.js';
 import { redactFingerprintForPersistence, redactFingerprintForResponse } from '../lib/privacy.js';
 
 const analyze = new Hono<{
@@ -372,6 +373,24 @@ analyze.post('/', async c => {
     if (c.env.IPBOT_API_ORIGIN && c.env.IPBOT_API_KEY) {
       console.log(
         `[analysis] ip_intel=${ipIntelStatus} contradictions=${consistency.contradiction_count} risk_signals=${consistency.risk_signal_count}`
+      );
+    }
+
+    // 14a. Analysis service: in the background, once per newly stored visit.
+    const core = readCoreSignals(rawData);
+    if (core && insertResult.meta?.changes !== 0 && c.env.PRIVATE_ORIGIN && c.env.CONSUMER_KEY) {
+      const rtcAddresses = [parseResult.data.rtc_local_ip, parseResult.data.rtc_public_ip];
+      c.executionCtx.waitUntil(
+        runCoreAnalysis({
+          env: c.env,
+          request,
+          visitId,
+          core,
+          webrtcCandidates: parseResult.data.rtc_available
+            ? rtcAddresses.filter((ip): ip is string => Boolean(ip))
+            : undefined,
+          contradictionCount: consistency.contradiction_count,
+        })
       );
     }
 

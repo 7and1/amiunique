@@ -12,6 +12,7 @@ import {
 import type { AnalysisResult } from '@amiunique/core';
 import { collectFingerprintWithProgress } from '@amiunique/core';
 import { analyzeFingerprint, getSelfIPIntel } from '@/lib/api';
+import { collectCoreSignals, withCoreSignals } from '@/lib/core-signals';
 import { saveToHistory } from '@/lib/history';
 
 type ScanPhase = 'idle' | 'collecting' | 'analyzing' | 'complete' | 'error';
@@ -117,6 +118,7 @@ export function ScanFlowProvider({ children }: { children: ReactNode }) {
           sessionStorage.removeItem(SCAN_RESULT_KEY);
         }
 
+        const corePending = mode === 'full' ? collectCoreSignals() : null;
         const fingerprint =
           mode === 'lite'
             ? await import('./collect-lite').then(m =>
@@ -135,7 +137,10 @@ export function ScanFlowProvider({ children }: { children: ReactNode }) {
           total: prev.total,
         }));
 
-        const analysis = await analyzeFingerprint(fingerprint, submissionId);
+        const submission = corePending
+          ? await withCoreSignals(fingerprint, corePending)
+          : fingerprint;
+        const analysis = await analyzeFingerprint(submission, submissionId);
         setResult(analysis);
         if (typeof window !== 'undefined') {
           sessionStorage.setItem(SCAN_RESULT_KEY, JSON.stringify(analysis));
