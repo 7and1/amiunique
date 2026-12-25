@@ -19,8 +19,8 @@ Current production-state summary. Keep this file short and factual.
   theme toggle), SEO/GEO surfaces live (stats-snapshot prerender, llms.txt, _redirects 301s,
   robots AI-crawler rules, FAQ/TechArticle/Dataset JSON-LD), D1 migration 0003 applied
   (stats pre-aggregation + daily_stats backfill), 23/23 Chrome production acceptance
-- Worker version: `4ace2332-3929-45a5-b797-f460e63a0add`
-- Pages deployment: `da01f308` (https://da01f308.amiunique.pages.dev)
+- Worker version: `5d1b92b7-d08f-4b60-8d35-135fe4dc7ce8`
+- Pages deployment: `304b679b` (https://304b679b.amiunique.pages.dev)
 - D1 rollback bookmark (pre-0003): `00009bf9-00000166-000050b4-535f637783d422b3e7ff1bacc75dc230`
 - Latest smoke artifacts:
   - `/Users/openclaw/artifacts/oc-amiunique-9d723bfb/prod-20260726-spa`
@@ -36,7 +36,8 @@ Current production-state summary. Keep this file short and factual.
 
 ## Known Warnings
 
-- The Security Check workflow's dependency audit has failed since at least 2026-10-21.
+- Security Check is green since 971291c (2026-12-25). Two moderate `minimatch` findings remain: a lint-only package
+  whose fix is a major version (11).
 
 - The static Next.js bootstrap currently requires `script-src 'unsafe-inline'`; all other script sources are restricted to self.
 - CI setup actions still emit Node 20 deprecation annotations; the job runtimes are on Node 22

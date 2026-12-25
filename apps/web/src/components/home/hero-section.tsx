@@ -119,9 +119,9 @@ export function HeroSection({ onScanRequest }: HeroSectionProps) {
               <div className="flex max-w-sm flex-col gap-3">
                 <ScanButton onActivate={onScanRequest} />
                 <p className="text-xs text-muted-foreground">
-                  Runs only when you click — nothing is collected before that. Takes ~5
-                  seconds. Your browser sends us fingerprint hashes and details such as browser
-                  version, graphics card and screen size.
+                  Runs only when you click — nothing is collected before that. Takes ~5 seconds.
+                  Your browser sends us fingerprint hashes and details such as browser version,
+                  graphics card and screen size.
                 </p>
                 <p className="text-xs text-muted-foreground">
                   Scans are stored without your IP address and may be used in public statistics.{' '}
