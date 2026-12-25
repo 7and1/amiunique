@@ -228,6 +228,13 @@ describe('analysis service call', () => {
     expect(callsTo('/v1/observations/delete')).toEqual([{ refs: [REF] }]);
   });
 
+  it('waits 10 seconds for the service, so a slow reply still yields its reference', async () => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout');
+    await scan({ ...fingerprint, core_signals: core });
+    expect(callsTo('/v1/analyze')).toHaveLength(1);
+    expect(timeout.mock.calls).toEqual([[10_000]]);
+  });
+
   it('logs scores without identifiers', async () => {
     await scan({ ...fingerprint, core_signals: core });
     const line = logs.find(l => l.startsWith('[core-analysis]'));

@@ -7,6 +7,11 @@ import type { CFRequest, Env } from '../types/env.js';
 import { handleAnalyze } from '../vendor/worker.mjs';
 
 const MAX_CORE_SIGNALS_BYTES = 32 * 1024;
+/**
+ * Runs in the background, so it can wait. Giving up early risks a stored copy whose
+ * reference never reaches us, which a deletion request could then not find.
+ */
+const ANALYZE_TIMEOUT_MS = 10_000;
 const DELETE_BATCH_SIZE = 100;
 const DELETE_TIMEOUT_MS = 10_000;
 const CORE_REF_PATTERN = /^bronze\.h1:[0-9a-f]{64}$/;
@@ -85,7 +90,8 @@ export async function runCoreAnalysis(input: {
         cf: request.cf,
         body: new Response(JSON.stringify(payload)).body,
       },
-      env
+      env,
+      { timeoutMs: ANALYZE_TIMEOUT_MS }
     );
     const result = await response.json<{
       core_status?: string;
