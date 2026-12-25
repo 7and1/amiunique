@@ -37,7 +37,7 @@
   "license": "MIT",
   "devDependencies": {
     "@playwright/test": "1.62.0",
-    "@types/node": "^22.14.0",
+    "@types/node": "^25.9.13",
     "@vitest/coverage-v8": "4.1.12",
     "jsdom": "30.0.0",
     "prettier": "^3.9.6",
