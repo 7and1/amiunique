@@ -4,7 +4,7 @@
 
 Key facts:
 
-- The scan runs only when the visitor clicks the button; nothing is collected before that. Signals are read locally and only derived hashes leave the browser.
+- The scan runs only when the visitor clicks the button; nothing is collected before that. The browser then sends our servers fingerprint hashes together with browser details such as version, graphics card, screen size, language and time zone; the privacy policy lists what is collected and stored.
 - Results use the Three-Lock model: Gold Lock = hardware-level hash (survives browser reinstalls), Silver Lock = software/browser hash, Bronze Lock = full session hash including network context (ASN, TLS, datacenter).
 - Privacy: IP addresses, and hashes of them, are never written to our databases; short-lived cache keys derived from them expire within 24 hours. WebRTC candidate IPs are stripped in both directions and never enter the database. Fingerprint records are kept for up to 90 days; deletion can be requested at /legal/opt-out.
 - There is no arbitrary IP lookup: the /ip page reports only on the visitor's own current connection.
