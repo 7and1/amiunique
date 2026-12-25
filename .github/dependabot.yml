@@ -3,14 +3,21 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]
 
-# Patch/minor PRs are auto-approved and auto-merged by
-# .github/workflows/dependabot-auto-merge.yml; majors need manual review.
+# Handled by hand once a month (owner decision, 2026-12-25). Auto-merge
+# (.github/workflows/dependabot-auto-merge.yml) stays off: it needs AUTOMERGE_PAT
+# in the Dependabot secrets, which is deliberately not set.

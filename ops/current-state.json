@@ -12,7 +12,7 @@
     "Static Next.js bootstrap requires script-src 'unsafe-inline'",
     "CI setup actions still emit Node 20 deprecation annotations (runtime already on Node 22)",
     "Two moderate minimatch audit findings remain (lint-only package; the fix is major version 11)",
-    "Dependabot auto-merge fails: AUTOMERGE_PAT is missing from the Dependabot secrets"
+    "Dependabot auto-merge is deliberately off; updates are handled by hand once a month"
   ],
   "last_known_good": "2026-12-25 dependency batch #52 (08e79da); live scan passed, 8 routes free of page errors in two locales",
   "latest_smoke_artifacts": [
@@ -25,7 +25,7 @@
     "Pages deployment 2ac57a09 (https://2ac57a09.amiunique.pages.dev)",
     "D1 time-travel bookmark pre-0003: 00009bf9-00000166-000050b4-535f637783d422b3e7ff1bacc75dc230",
     "Security Check green; Dependabot queue cleared 2026-07-27 (actions majors merged, npm batch c1ae478, TS7 declined via ignore directive)",
-    "Dependabot auto-merge live (patch/minor): approve+merge via AUTOMERGE_PAT so merges trigger CD (GITHUB_TOKEN merges skip on:push — bit us 2026-07-28); majors manual. Protection: 1 review + 3 required Security Check jobs."
+    "Dependabot auto-merge was live from 2026-07-28; off since 2026-12-25 by owner decision. Protection: 1 review + 3 required Security Check jobs."
   ],
   "pages_project": "amiunique",
   "pages_url": "https://amiunique.io",

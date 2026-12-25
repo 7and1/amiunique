@@ -37,7 +37,8 @@ Current production-state summary. Keep this file short and factual.
 
 ## Known Warnings
 
-- Dependabot auto-merge fails because `AUTOMERGE_PAT` is missing from the Dependabot secrets.
+- Dependabot updates are handled by hand once a month (owner, 2026-12-25; next: January 2027). Auto-merge stays off, so
+  its check on Dependabot PRs is expected to fail: `AUTOMERGE_PAT` is deliberately not in the Dependabot secrets.
 - Security Check is green since 971291c (2026-12-25). Two moderate `minimatch` findings remain: a lint-only package
   whose fix is a major version (11).
 
