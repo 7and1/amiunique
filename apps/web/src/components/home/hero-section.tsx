@@ -75,14 +75,14 @@ export function HeroSection({ onScanRequest }: HeroSectionProps) {
   const totalFingerprints = stats?.total_fingerprints ?? 0;
   const uniqueSessions = stats?.unique_sessions ?? 0;
   const uniqueDevices = stats?.unique_devices ?? 0;
-  const corpusLabel = totalFingerprints > 0 ? totalFingerprints.toLocaleString() : '—';
+  const corpusLabel = totalFingerprints > 0 ? totalFingerprints.toLocaleString('en-US') : '—';
   const rarityBase =
     stats && uniqueSessions > 0 ? Math.max(1, Math.round(totalFingerprints / uniqueSessions)) : 0;
   const percentile =
     stats && totalFingerprints > 0
       ? Math.min(99.99, Math.max(5, 100 - (uniqueSessions / totalFingerprints) * 100))
       : 50;
-  const rarityLabel = stats && rarityBase ? `1 in ${rarityBase.toLocaleString()}` : '—';
+  const rarityLabel = stats && rarityBase ? `1 in ${rarityBase.toLocaleString('en-US')}` : '—';
   const verdict =
     percentile > 95
       ? 'Extremely unique distribution'
@@ -162,7 +162,7 @@ export function HeroSection({ onScanRequest }: HeroSectionProps) {
                       {card.label}
                     </p>
                     <p className="mt-2 text-2xl font-semibold text-foreground">
-                      {card.value ? card.value.toLocaleString() : '—'}
+                      {card.value ? card.value.toLocaleString('en-US') : '—'}
                     </p>
                   </div>
                 ))}
@@ -217,7 +217,7 @@ export function HeroSection({ onScanRequest }: HeroSectionProps) {
                 Modern edge architecture with global distribution.
               </p>
               <div className="mt-4 flex items-center gap-3 text-sm">
-                <Layout className="h-4 w-4" /> Static Next.js 14 export for fast global delivery.
+                <Layout className="h-4 w-4" /> Static Next.js export for fast global delivery.
               </div>
             </div>
           </div>

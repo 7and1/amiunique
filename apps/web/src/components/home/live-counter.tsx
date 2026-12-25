@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { useHydrated } from '@/hooks/use-hydrated';
 
 interface LiveCounterProps {
   baseline: number;
@@ -16,6 +17,7 @@ export function LiveCounter({
   refreshIntervalMs = 60_000,
 }: LiveCounterProps) {
   const [count, setCount] = useState(baseline);
+  const hydrated = useHydrated();
 
   useEffect(() => {
     setCount(baseline);
@@ -48,12 +50,14 @@ export function LiveCounter({
         />
         <p>
           <span className="sr-only">Total fingerprints: </span>
-          <span className="font-semibold text-foreground">{count.toLocaleString()}</span>
+          <span className="font-semibold text-foreground">{count.toLocaleString('en-US')}</span>
           <span aria-hidden="true"> fingerprints analyzed</span>
           <span className="sr-only"> fingerprints have been analyzed</span>
         </p>
       </div>
-      {updatedLabel && <span className="text-xs">Updated {updatedLabel}</span>}
+      {updatedLabel && (
+        <span className="text-xs">{hydrated ? `Updated ${updatedLabel}` : '\u00a0'}</span>
+      )}
       {refresh && (
         <span className="text-[11px] text-emerald-700 dark:text-emerald-300">
           Auto-refreshes every {(refreshIntervalMs / 1000).toFixed(0)}s

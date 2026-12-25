@@ -53,7 +53,7 @@ export function FingerprintsContent({ initial }: { initial?: StatsSeed }) {
           {[
             {
               label: 'Total fingerprints',
-              value: safeStats.total_fingerprints.toLocaleString(),
+              value: safeStats.total_fingerprints.toLocaleString('en-US'),
               icon: Activity,
               hint: 'All-time rows in database',
               color: 'text-indigo-500',
@@ -61,7 +61,7 @@ export function FingerprintsContent({ initial }: { initial?: StatsSeed }) {
             },
             {
               label: 'Unique sessions',
-              value: safeStats.unique_sessions.toLocaleString(),
+              value: safeStats.unique_sessions.toLocaleString('en-US'),
               icon: Users,
               hint: 'Distinct bronze hashes',
               color: 'text-sky-500',
@@ -69,7 +69,7 @@ export function FingerprintsContent({ initial }: { initial?: StatsSeed }) {
             },
             {
               label: 'Unique devices',
-              value: safeStats.unique_devices.toLocaleString(),
+              value: safeStats.unique_devices.toLocaleString('en-US'),
               icon: TrendingUp,
               hint: 'Distinct gold hashes',
               color: 'text-amber-500',
@@ -117,7 +117,7 @@ export function FingerprintsContent({ initial }: { initial?: StatsSeed }) {
               <p className="mt-1 text-slate-600 dark:text-slate-400">
                 Latest day:{' '}
                 <span className="font-semibold">
-                  {latest?.total_visits.toLocaleString() ?? '—'}
+                  {latest?.total_visits.toLocaleString('en-US') ?? '—'}
                 </span>{' '}
                 visits
               </p>
@@ -128,7 +128,7 @@ export function FingerprintsContent({ initial }: { initial?: StatsSeed }) {
                   Avg / day
                 </p>
                 <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
-                  {avgPerDay.toLocaleString()}
+                  {avgPerDay.toLocaleString('en-US')}
                 </p>
               </div>
               <div className="rounded-xl border border-slate-200 bg-slate-50 px-5 py-3 text-center dark:border-slate-700 dark:bg-slate-800">
@@ -137,7 +137,7 @@ export function FingerprintsContent({ initial }: { initial?: StatsSeed }) {
                 </p>
                 <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
                   {trends.length
-                    ? Math.max(...trends.map(t => t.total_visits)).toLocaleString()
+                    ? Math.max(...trends.map(t => t.total_visits)).toLocaleString('en-US')
                     : '—'}
                 </p>
               </div>
@@ -184,10 +184,10 @@ export function FingerprintsContent({ initial }: { initial?: StatsSeed }) {
                         {item.date}
                       </td>
                       <td className="py-3 px-4 font-semibold text-indigo-600 dark:text-indigo-400">
-                        {item.total_visits.toLocaleString()}
+                        {item.total_visits.toLocaleString('en-US')}
                       </td>
                       <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
-                        {item.unique_devices.toLocaleString()}
+                        {item.unique_devices.toLocaleString('en-US')}
                       </td>
                       <td className="py-3 px-4 text-slate-500 dark:text-slate-500">
                         {item.total_visits > 0

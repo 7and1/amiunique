@@ -12,6 +12,7 @@ import {
   Zap,
   Shield,
 } from 'lucide-react';
+import { useHydrated } from '@/hooks/use-hydrated';
 import { useStatsPageData, type StatsSeed } from '@/hooks/use-stats';
 import { StatsPageSkeleton } from '@/components/ui/skeleton';
 import { DistributionPieChart, DistributionBarChart, TrendsAreaChart } from '@/components/charts';
@@ -19,6 +20,7 @@ import { DistributionPieChart, DistributionBarChart, TrendsAreaChart } from '@/c
 export function StatsContent({ initial }: { initial?: StatsSeed }) {
   const { stats, browsers, os, devices, trends, loading, error, refresh } =
     useStatsPageData(initial);
+  const hydrated = useHydrated();
 
   if (loading) {
     return <StatsPageSkeleton />;
@@ -69,13 +71,13 @@ export function StatsContent({ initial }: { initial?: StatsSeed }) {
           <p className="text-lg text-slate-600 dark:text-slate-400 max-w-3xl mx-auto">
             Real-time analytics from{' '}
             <span className="font-semibold text-indigo-600 dark:text-indigo-400">
-              {safeStats.total_fingerprints.toLocaleString()}
+              {safeStats.total_fingerprints.toLocaleString('en-US')}
             </span>{' '}
             browser fingerprints analyzed worldwide.
           </p>
           {lastUpdated && (
             <p className="text-xs text-slate-500 dark:text-slate-500 flex items-center gap-3 justify-center">
-              Last updated: {lastUpdated.toLocaleString()}
+              Last updated: {hydrated ? lastUpdated.toLocaleString('en-US') : '—'}
               {isCached && (
                 <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
                   Cached (≤120s)
@@ -169,7 +171,7 @@ export function StatsContent({ initial }: { initial?: StatsSeed }) {
           {[
             {
               label: 'Total fingerprints',
-              value: safeStats.total_fingerprints.toLocaleString(),
+              value: safeStats.total_fingerprints.toLocaleString('en-US'),
               icon: Fingerprint,
               hint: 'All-time stored',
               color: 'text-indigo-500',
@@ -177,7 +179,7 @@ export function StatsContent({ initial }: { initial?: StatsSeed }) {
             },
             {
               label: 'Unique sessions',
-              value: safeStats.unique_sessions.toLocaleString(),
+              value: safeStats.unique_sessions.toLocaleString('en-US'),
               icon: Users,
               hint: 'Distinct bronze hashes',
               color: 'text-sky-500',
@@ -185,7 +187,7 @@ export function StatsContent({ initial }: { initial?: StatsSeed }) {
             },
             {
               label: 'Hardware profiles',
-              value: safeStats.unique_devices.toLocaleString(),
+              value: safeStats.unique_devices.toLocaleString('en-US'),
               icon: Shield,
               hint: 'Distinct gold hashes',
               color: 'text-amber-500',

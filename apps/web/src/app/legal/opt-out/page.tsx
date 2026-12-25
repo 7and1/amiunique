@@ -38,7 +38,9 @@ export default function OptOutPage() {
             gold/silver hashes you have.
           </p>
           <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/60 px-4 py-2 text-sm text-muted-foreground dark:border-white/5 dark:bg-white/10">
-            <Mail className="h-4 w-4" /> privacy@amiunique.io
+            <Mail className="h-4 w-4" />
+            {/* Own element: Cloudflare rewrites the address, and next to other text that breaks hydration */}
+            <span>privacy@amiunique.io</span>
           </div>
         </section>
       </div>

@@ -2,12 +2,14 @@
 
 import { Globe, Monitor, Smartphone, BarChart2, Cpu, MapPin, Layers, Database } from 'lucide-react';
 import { DistributionPieChart, DistributionBarChart, DeviceDonutChart } from './charts';
+import { useHydrated } from '@/hooks/use-hydrated';
 import { useGlobalDistributionData, type StatsSeed } from '@/hooks/use-stats';
 import { GlobalDistributionSkeleton } from '@/components/ui/skeleton';
 
 export function DistributionContent({ initial }: { initial?: StatsSeed }) {
   const { stats, browsers, os, devices, countries, screens, loading, error } =
     useGlobalDistributionData(initial);
+  const hydrated = useHydrated();
 
   if (loading) {
     return <GlobalDistributionSkeleton />;
@@ -50,7 +52,7 @@ export function DistributionContent({ initial }: { initial?: StatsSeed }) {
           <p className="text-lg text-slate-600 dark:text-slate-400 max-w-3xl mx-auto">
             Browsers, operating systems, device classes, and top countries represented inside{' '}
             <span className="font-semibold text-indigo-600 dark:text-indigo-400">
-              {safeStats.total_fingerprints.toLocaleString()}
+              {safeStats.total_fingerprints.toLocaleString('en-US')}
             </span>{' '}
             stored visits.
           </p>
@@ -61,21 +63,21 @@ export function DistributionContent({ initial }: { initial?: StatsSeed }) {
           {[
             {
               label: 'Total fingerprints',
-              value: safeStats.total_fingerprints.toLocaleString(),
+              value: safeStats.total_fingerprints.toLocaleString('en-US'),
               icon: Database,
               color: 'text-indigo-500',
               bg: 'from-indigo-500/10 to-purple-500/5',
             },
             {
               label: 'Unique sessions',
-              value: safeStats.unique_sessions.toLocaleString(),
+              value: safeStats.unique_sessions.toLocaleString('en-US'),
               icon: Layers,
               color: 'text-sky-500',
               bg: 'from-sky-500/10 to-cyan-500/5',
             },
             {
               label: 'Hardware profiles',
-              value: safeStats.unique_devices.toLocaleString(),
+              value: safeStats.unique_devices.toLocaleString('en-US'),
               icon: Cpu,
               color: 'text-amber-500',
               bg: 'from-amber-500/10 to-orange-500/5',
@@ -246,10 +248,12 @@ export function DistributionContent({ initial }: { initial?: StatsSeed }) {
             <div className="text-right">
               <p className="text-xs text-slate-500 dark:text-slate-400">Last updated</p>
               <p className="font-mono text-sm text-slate-900 dark:text-white">
-                {new Date(safeStats.updated_at).toLocaleString('en-US', {
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                })}
+                {hydrated
+                  ? new Date(safeStats.updated_at).toLocaleString('en-US', {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    })
+                  : '—'}
               </p>
             </div>
           </div>
