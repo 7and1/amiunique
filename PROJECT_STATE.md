@@ -19,8 +19,8 @@ Current production-state summary. Keep this file short and factual.
   theme toggle), SEO/GEO surfaces live (stats-snapshot prerender, llms.txt, _redirects 301s,
   robots AI-crawler rules, FAQ/TechArticle/Dataset JSON-LD), D1 migration 0003 applied
   (stats pre-aggregation + daily_stats backfill), 23/23 Chrome production acceptance
-- Worker version: `b97234b9-239d-470e-a81d-c1b16905f9dc`
-- Pages deployment: `773ab8c7` (https://773ab8c7.amiunique.pages.dev)
+- Worker version: `f3b967b5-fe99-4dc6-bc62-b3095249d790`
+- Pages deployment: `2ac57a09` (https://2ac57a09.amiunique.pages.dev)
 - D1 rollback bookmark (pre-0003): `00009bf9-00000166-000050b4-535f637783d422b3e7ff1bacc75dc230`
 - Latest smoke artifacts:
   - `/Users/openclaw/artifacts/oc-amiunique-9d723bfb/prod-20260726-spa`
@@ -37,6 +37,7 @@ Current production-state summary. Keep this file short and factual.
 
 ## Known Warnings
 
+- Dependabot auto-merge fails because `AUTOMERGE_PAT` is missing from the Dependabot secrets.
 - Security Check is green since 971291c (2026-12-25). Two moderate `minimatch` findings remain: a lint-only package
   whose fix is a major version (11).
 
