@@ -36,16 +36,16 @@
   "author": "AmiUnique.io Team",
   "license": "MIT",
   "devDependencies": {
-    "@playwright/test": "1.62.0",
+    "@playwright/test": "1.66.1",
     "@types/node": "^22.14.0",
     "@vitest/coverage-v8": "4.1.12",
     "jsdom": "30.0.0",
-    "prettier": "^3.9.6",
-    "turbo": "2.10.7",
+    "prettier": "^3.10.3",
+    "turbo": "2.11.17",
     "typescript": "^5.9.3",
     "vite": "7.3.8",
     "vitest": "4.1.12",
-    "wrangler": "4.112.0"
+    "wrangler": "4.176.2"
   },
   "pnpm": {
     "overrides": {
