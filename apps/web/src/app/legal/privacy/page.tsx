@@ -97,8 +97,11 @@ export default function PrivacyPage() {
               When this check stores a result, it keeps it for up to 30 days. It can include one-way
               fingerprint hashes, the verdict, and general values such as browser family, operating
               system, graphics card, screen size, CPU cores, memory, time zone, language and
-              connection protocol. It also adds them to daily counts, including how often each
-              fingerprint hash was seen. We keep those counts for up to 13 months.
+              connection protocol. The service can store a result without counting it. Separate
+              rules determine which scans count and may exclude repeat scans. Daily counts show how
+              often each fingerprint hash appears among eligible scans. We keep those counts for up
+              to 13 months. Your report does not confirm whether the extra check ran or whether the
+              service stored or counted its result.
             </p>
           </section>
 
@@ -194,8 +197,9 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <strong>Right to Deletion:</strong> Request deletion of your fingerprint records.
-                This covers this site&apos;s database and our analysis service. Daily counts that
-                were already recorded may remain until they expire.
+                This covers matching records in this site&apos;s database and our analysis service.
+                A pending receipt confirms that we received your request. It does not confirm
+                removal. Daily counts already recorded may remain until they expire.
               </li>
               <li>
                 <strong>Right to Object:</strong> Contact us if you object to processing or want
