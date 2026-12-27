@@ -54,7 +54,7 @@ function NetworkChip({
           chipTones[bandTone(intel.band)]
         )}
       >
-        {intel.band ?? 'Unrated'} · {intel.ip_score ?? '—'}/100
+        IP score {intel.ip_score ?? '—'}/100 · {intel.band ?? 'Unrated'}
         {intel.cached && (
           <span className="inline-flex items-center gap-1 text-[10px] opacity-70">
             <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
@@ -154,10 +154,15 @@ export function VerdictCard({ result, onScanAgain, onOpenHistory }: VerdictCardP
       </div>
 
       <h3 className="mb-2 text-2xl font-bold">
-        {analysis.is_unique ? 'You Are Unique!' : 'Fingerprint Detected'}
+        {analysis.is_unique ? 'One exact match' : 'Fingerprint matches'}
       </h3>
 
-      <p className="mb-4 text-lg">{analysis.message}</p>
+      <p className="mb-4 text-lg">
+        {analysis.is_unique
+          ? 'This scan is the only exact match in our database.'
+          : 'Other scans in our database share this fingerprint.'}{' '}
+        A rare match alone cannot establish who you are or show a contradiction between signals.
+      </p>
 
       <div className="mb-6 flex items-center justify-center gap-2">
         <span className={getRiskBadgeClass(analysis.tracking_risk)}>
@@ -186,8 +191,7 @@ export function VerdictCard({ result, onScanAgain, onOpenHistory }: VerdictCardP
       </div>
 
       <p className="mt-2 text-xs text-muted-foreground">
-        Counts are observations, not devices — they include your own earlier scans, so re-scanning
-        raises the match numbers and lowers the rarity estimate.
+        Counts include repeat scans. Scanning again with the same fingerprint adds another match.
       </p>
 
       <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
@@ -198,8 +202,8 @@ export function VerdictCard({ result, onScanAgain, onOpenHistory }: VerdictCardP
         <div className="mt-4 rounded-lg bg-red-100 p-3 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-300">
           <AlertTriangle className="mr-2 inline h-4 w-4" aria-hidden="true" />
           This hardware fingerprint has been observed with multiple software fingerprints (
-          {analysis.browser_variant_count} browser variants). Scanning from another browser on
-          this device — or a browser update — also registers as a new variant.
+          {analysis.browser_variant_count} browser variants). Scanning from another browser on this
+          device — or a browser update — also registers as a new variant.
         </div>
       )}
 

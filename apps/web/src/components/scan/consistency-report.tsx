@@ -8,15 +8,19 @@ import type {
 } from '@amiunique/core';
 import { cn } from '@/lib/utils';
 
+type ReportDetails = Partial<AnalysisResult['details']>;
+
 interface ConsistencyReportProps {
   report: ConsistencyReportData | undefined;
   lies: AnalysisResult['lies'];
+  details?: ReportDetails;
 }
 
 interface DisplayCheck {
   code: string;
   title: string;
-  message: string;
+  message?: string;
+  label?: string;
   status: ConsistencyCheckStatus;
   severity: ConsistencyCheckSeverity;
 }
@@ -24,42 +28,40 @@ interface DisplayCheck {
 const legacyChecks: Array<{
   code: keyof AnalysisResult['lies'];
   title: string;
-  message: string;
+  requires?: Array<keyof ReportDetails>;
 }> = [
   {
     code: 'os_mismatch',
     title: 'Operating system signals',
-    message: 'The user agent and browser platform describe the same operating system.',
+    requires: ['sys_user_agent', 'sys_platform'],
   },
   {
     code: 'browser_mismatch',
     title: 'Browser identity',
-    message: 'Browser features are consistent with the reported browser family.',
+    requires: ['sys_user_agent'],
   },
   {
     code: 'resolution_mismatch',
     title: 'Screen geometry',
-    message: 'Screen and viewport measurements are internally consistent.',
+    requires: ['hw_screen_width', 'hw_screen_height'],
   },
   {
     code: 'timezone_mismatch',
     title: 'Timezone internals',
-    message: 'Timezone name and offset are internally consistent.',
+    requires: ['sys_timezone', 'sys_tz_offset'],
   },
   {
     code: 'webgl_mismatch',
     title: 'Graphics identity',
-    message: 'WebGL renderer signals are consistent with the platform.',
+    requires: ['sys_user_agent', 'hw_webgl_renderer', 'hw_webgl_vendor'],
   },
   {
     code: 'headless',
     title: 'Headless browser signals',
-    message: 'No headless-browser indicators were detected.',
   },
   {
     code: 'automation',
     title: 'Automation signals',
-    message: 'No browser-automation indicators were detected.',
   },
 ];
 
@@ -114,22 +116,60 @@ const severityLabels: Record<ConsistencyCheckSeverity, string | null> = {
   critical: 'Critical',
 };
 
-function toLegacyDisplayChecks(lies: AnalysisResult['lies']): DisplayCheck[] {
+function toLegacyDisplayChecks(
+  lies: AnalysisResult['lies'],
+  details: ReportDetails
+): DisplayCheck[] {
   return legacyChecks.map(check => {
-    const flagged = Boolean(lies[check.code]);
+    // The API defaults omitted flags to false. Only details preserves their presence.
+    const reported = typeof details[`lie_${check.code}` as const] === 'boolean';
+    const missing = check.requires?.some(key => {
+      const value = details[key];
+      return value == null || (typeof value === 'string' && !value.trim());
+    });
+    const flagged = lies[check.code];
+    const unavailable = !flagged && (!reported || missing);
     return {
       code: check.code,
       title: check.title,
-      message: flagged
-        ? `${check.title} contain signals that do not agree. Review the detailed dimensions below.`
-        : check.message,
-      status: flagged ? 'flagged' : 'pass',
+      label: !unavailable && !flagged ? 'No flag' : undefined,
+      message:
+        flagged && missing
+          ? 'The scan flagged this check without all comparison values.'
+          : undefined,
+      status: unavailable ? 'unavailable' : flagged ? 'flagged' : 'pass',
       severity: flagged ? 'warning' : 'none',
     };
   });
 }
 
-function CheckRow({ check }: { check: DisplayCheck | ConsistencyCheck }) {
+function comparisonMessage(check: ConsistencyCheck, details: ReportDetails) {
+  if (check.status !== 'flagged') return check.message;
+  if (check.code === 'timezone_geo_mismatch' && details.sys_timezone && details.net_timezone) {
+    return (
+      `Your browser reports ${details.sys_timezone}. The connection suggests ${details.net_timezone}. ` +
+      'Travel or a VPN can explain the difference. Check your device’s time zone and VPN location.'
+    );
+  }
+  if (check.code === 'language_geo_mismatch' && details.net_country) {
+    // Match the first region used by the report, including fallback languages.
+    for (const locale of [details.sys_language, ...(details.sys_languages ?? [])]) {
+      const region = locale
+        ?.split(/[-_]/)
+        .slice(1)
+        .find(part => /^([a-z]{2}|[0-9]{3})$/i.test(part));
+      if (region) {
+        return (
+          `Your language region is ${region.toUpperCase()}. The connection suggests ${details.net_country}. ` +
+          'A move can leave these settings unchanged. Check your browser’s preferred languages.'
+        );
+      }
+    }
+  }
+  return check.message;
+}
+
+function CheckRow({ check }: { check: DisplayCheck }) {
   const style = statusStyles[check.status];
   const Icon = style.icon;
   const severityLabel = severityLabels[check.severity];
@@ -147,32 +187,31 @@ function CheckRow({ check }: { check: DisplayCheck | ConsistencyCheck }) {
                 style.badgeClass
               )}
             >
-              {severityLabel || style.label}
+              {check.label || severityLabel || style.label}
             </span>
           </div>
-          <p className="mt-1 text-sm leading-6 text-muted-foreground">{check.message}</p>
+          {check.message && (
+            <p className="mt-1 break-words text-sm leading-6 text-muted-foreground">
+              {check.message}
+            </p>
+          )}
         </div>
       </div>
     </li>
   );
 }
 
-export function ConsistencyReport({ report, lies }: ConsistencyReportProps) {
-  const browserChecks = toLegacyDisplayChecks(lies);
+export function ConsistencyReport({ report, lies, details = {} }: ConsistencyReportProps) {
+  const browserChecks = toLegacyDisplayChecks(lies, details);
+  const unmeasured = browserChecks.filter(check => check.status === 'unavailable');
+  const reported = browserChecks.filter(check => check.status !== 'unavailable');
   const browserFlagged = browserChecks.filter(check => check.status === 'flagged').length;
   const networkFlagged = report ? report.contradiction_count + report.risk_signal_count : 0;
-  const inconclusive =
-    report?.checks.filter(
-      check => check.status === 'unavailable' || check.status === 'indeterminate'
-    ).length ?? 5;
   const totalFlagged = browserFlagged + networkFlagged;
-
-  let verdict = 'Completed checks found no contradictions.';
-  if (totalFlagged > 0) {
-    verdict = `${totalFlagged} signal${totalFlagged === 1 ? '' : 's'} need attention.`;
-  } else if (inconclusive > 0) {
-    verdict = `No issues found in completed checks; ${inconclusive} could not be confirmed.`;
-  }
+  const incomplete =
+    unmeasured.length > 0 ||
+    !report ||
+    report.checks.some(check => check.status === 'unavailable' || check.status === 'indeterminate');
 
   return (
     <section className="frosted-card" aria-labelledby="consistency-heading">
@@ -188,15 +227,18 @@ export function ConsistencyReport({ report, lies }: ConsistencyReportProps) {
             <h2 id="consistency-heading" className="mt-1 text-xl font-semibold">
               Privacy and consistency report
             </h2>
-            <p className="mt-1 text-sm leading-6 text-muted-foreground">{verdict}</p>
+            <p className="mt-1 text-sm leading-6 text-muted-foreground">
+              {totalFlagged === 1 ? '1 check flagged.' : `${totalFlagged} checks flagged.`}{' '}
+              {incomplete && 'Some checks could not be completed.'}
+            </p>
           </div>
         </div>
-        <div className="flex shrink-0 gap-4 text-sm">
+        <div className="flex flex-wrap gap-4 text-sm sm:shrink-0">
           <div>
             <span className="block font-mono text-xl font-semibold">
               {report?.contradiction_count ?? '—'}
             </span>
-            <span className="text-xs text-muted-foreground">Contradictions</span>
+            <span className="text-xs text-muted-foreground">Cross-layer contradictions</span>
           </div>
           <div>
             <span className="block font-mono text-xl font-semibold">
@@ -213,11 +255,26 @@ export function ConsistencyReport({ report, lies }: ConsistencyReportProps) {
             <Eye className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             Browser self-checks
           </h3>
-          <ul className="mt-3 space-y-3">
-            {browserChecks.map(check => (
-              <CheckRow key={check.code} check={check} />
-            ))}
-          </ul>
+          {reported.length > 0 && (
+            <ul className="mt-3 space-y-3">
+              {reported.map(check => (
+                <CheckRow key={check.code} check={check} />
+              ))}
+            </ul>
+          )}
+          {unmeasured.length > 0 && (
+            <div className="mt-3 rounded-xl border p-4">
+              <h4 className="text-sm font-semibold">Not measured</h4>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                This report lacks a result or a required value for these checks.
+              </p>
+              <ul className="mt-2 list-inside list-disc text-sm leading-6">
+                {unmeasured.map(check => (
+                  <li key={check.code}>{check.title}</li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
 
         <div>
@@ -228,7 +285,10 @@ export function ConsistencyReport({ report, lies }: ConsistencyReportProps) {
           {report ? (
             <ul className="mt-3 space-y-3">
               {report.checks.map(check => (
-                <CheckRow key={check.code} check={check} />
+                <CheckRow
+                  key={check.code}
+                  check={{ ...check, message: comparisonMessage(check, details) }}
+                />
               ))}
             </ul>
           ) : (
