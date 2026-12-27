@@ -1,6 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, ChevronDown, Fingerprint, LockKeyhole, Network, ShieldCheck } from 'lucide-react';
+import {
+  ArrowRight,
+  ChevronDown,
+  Fingerprint,
+  LockKeyhole,
+  Network,
+  ShieldCheck,
+} from 'lucide-react';
 import { IPReport } from '@/components/ip/ip-report';
 import { BreadcrumbJsonLd, FAQJsonLd, WebApplicationJsonLd } from '@/components/seo/json-ld';
 
@@ -9,13 +16,14 @@ export const metadata: Metadata = {
   description:
     'See the public IP address, network operator, approximate location, proxy signals, and reputation websites can observe from your current connection.',
   alternates: {
-    canonical: '/ip',
+    canonical: '/ip/',
   },
   openGraph: {
+    siteName: 'AmiUnique',
     title: 'What Does My IP Reveal? Network Privacy Check',
     description:
       'Inspect the network identity websites can observe from your current connection—without entering or searching for another IP.',
-    url: '/ip',
+    url: '/ip/',
     type: 'website',
   },
 };
@@ -75,7 +83,7 @@ export default function IPPage() {
     <div className="py-10 sm:py-14">
       <WebApplicationJsonLd
         name="AmiUnique Current IP Privacy Check"
-        url="https://amiunique.io/ip"
+        url="https://amiunique.io/ip/"
         description="A self-only connection privacy report showing the current public IP, network operator, approximate location, and reputation signals."
         featureList={[
           'Current public IP check',

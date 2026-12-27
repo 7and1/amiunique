@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { brand, description, home, homeTitle } from '@/data/scan-guide';
 import { Mail, Github } from 'lucide-react';
 import '@/styles/globals.css';
 import { GeistSans } from 'geist/font/sans';
@@ -22,59 +23,22 @@ const themeInitScript = `(() => {
 })();`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://amiunique.io'),
-  title: {
-    default: 'AmiUnique.io - Browser Fingerprinting Detection | Test Your Digital Identity',
-    template: '%s | AmiUnique.io',
-  },
-  description:
-    'Discover how unique your browser fingerprint is with 80+ detection dimensions. Free browser fingerprint test that shows how websites track you. Canvas, WebGL, audio fingerprinting analysis.',
-  keywords: [
-    'browser fingerprinting',
-    'browser fingerprint test',
-    'digital fingerprint',
-    'canvas fingerprint',
-    'webgl fingerprint',
-    'audio fingerprint',
-    'online privacy',
-    'browser tracking',
-    'device fingerprint',
-    'fingerprint detection',
-    'privacy test',
-    'am i unique',
-    'browser uniqueness',
-    'tracking protection',
-  ],
-  authors: [{ name: 'AmiUnique.io Team' }],
-  creator: 'AmiUnique.io',
-  publisher: 'AmiUnique.io',
+  metadataBase: new URL(home),
+  title: homeTitle,
+  description,
+  applicationName: brand,
+  appleWebApp: { title: brand },
+  authors: [{ name: brand }],
+  creator: brand,
+  publisher: brand,
   category: 'Technology',
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://amiunique.io',
-    siteName: 'AmiUnique.io',
-    title: 'AmiUnique.io - Are You Unique? Browser Fingerprint Test',
-    description:
-      'Free browser fingerprinting detection tool. Analyze 80+ dimensions of your digital fingerprint and see how websites can track you.',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'AmiUnique.io - Browser Fingerprinting Detection Tool',
-      },
-    ],
+    siteName: brand,
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: homeTitle }],
   },
-  twitter: {
-    card: 'summary_large_image',
-    site: '@amiunique_io',
-    creator: '@amiunique_io',
-    title: 'AmiUnique.io - Are You Unique?',
-    description:
-      'Discover how unique your browser fingerprint is with 80+ detection dimensions. Free privacy test.',
-    images: ['/og-image.png'],
-  },
+  twitter: { card: 'summary_large_image', images: ['/og-image.png'] },
   robots: {
     index: true,
     follow: true,
@@ -128,20 +92,26 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="container mx-auto px-4">
                 <div className="flex flex-col items-start justify-between gap-6 text-sm text-muted-foreground md:flex-row md:items-center">
                   <div>
-                    <p className="font-semibold text-foreground">AmiUnique.io</p>
-                    <p>Browser fingerprint analytics • 80+ collectors • Privacy-first</p>
+                    <p className="font-semibold text-foreground">{brand}</p>
+                    <p>Independent browser fingerprint test</p>
                   </div>
                   <div className="flex flex-wrap gap-4">
-                    <Link href="/legal/privacy" className="transition-colors hover:text-foreground">
+                    <Link
+                      href="/legal/privacy/"
+                      className="transition-colors hover:text-foreground"
+                    >
                       Privacy Policy
                     </Link>
-                    <Link href="/legal/terms" className="transition-colors hover:text-foreground">
+                    <Link href="/legal/terms/" className="transition-colors hover:text-foreground">
                       Terms of Service
                     </Link>
-                    <Link href="/developers" className="transition-colors hover:text-foreground">
+                    <Link href="/developers/" className="transition-colors hover:text-foreground">
                       API Docs
                     </Link>
-                    <Link href="/legal/opt-out" className="transition-colors hover:text-foreground">
+                    <Link
+                      href="/legal/opt-out/"
+                      className="transition-colors hover:text-foreground"
+                    >
                       Delete My Data
                     </Link>
                   </div>

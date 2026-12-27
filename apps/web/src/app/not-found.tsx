@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { Shield, Home, Search, ArrowRight } from 'lucide-react';
 
+export const metadata = { title: 'Page not found' };
+
 export default function NotFound() {
   return (
     <div className="min-h-[80vh] flex items-center justify-center py-20">
@@ -20,8 +22,8 @@ export default function NotFound() {
           Page not found
         </h1>
         <p className="mt-3 text-slate-600 dark:text-slate-400">
-          The fingerprint you&apos;re looking for has vanished from our database. Maybe it was too
-          unique to exist?
+          This address does not point to a public page. A private scan cannot be recovered from a
+          URL.
         </p>
 
         {/* Actions */}
@@ -34,11 +36,11 @@ export default function NotFound() {
             Go home
           </Link>
           <Link
-            href="/?scan=1#scan"
+            href="/#read-results"
             className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-3 font-semibold text-slate-900 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
           >
             <Search className="h-4 w-4" />
-            Scan your browser
+            Read a sample result
           </Link>
         </div>
 

@@ -3,11 +3,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ApiStatusPill } from '@/components/ui/api-status-pill';
+import { useHydrated } from '@/hooks/use-hydrated';
 import { useApiHealth } from '@/hooks/use-api-health';
 import { MobileNav } from './mobile-nav';
 import { ThemeToggle } from './theme-toggle';
 
 export function HeaderNav() {
+  const hydrated = useHydrated();
   const {
     data: apiHealth,
     loading: apiHealthLoading,
@@ -21,12 +23,12 @@ export function HeaderNav() {
         <Link
           href="/"
           className="flex shrink-0 items-center gap-3 text-sm font-semibold tracking-tight"
-          aria-label="AmiUnique.io home"
+          aria-label="AmiUnique home"
         >
           <Image src="/favicon.svg" alt="AmiUnique.io" width={40} height={40} priority />
           <div className="hidden flex-col sm:flex">
             <span className="text-base font-semibold">AmiUnique.io</span>
-            <span className="text-xs text-muted-foreground">Quantify your browser identity</span>
+            <span className="text-xs text-muted-foreground">Browser fingerprint test</span>
           </div>
         </Link>
         <nav
@@ -52,14 +54,18 @@ export function HeaderNav() {
               {link.label}
             </Link>
           ))}
-          <ApiStatusPill
-            health={apiHealth}
-            loading={apiHealthLoading}
-            error={apiHealthError}
-            onRetry={refreshHealth}
-          />
-          <ThemeToggle className="hidden md:inline-flex" />
-          <MobileNav />
+          {hydrated && (
+            <>
+              <ApiStatusPill
+                health={apiHealth}
+                loading={apiHealthLoading}
+                error={apiHealthError}
+                onRetry={refreshHealth}
+              />
+              <ThemeToggle className="hidden md:inline-flex" />
+              <MobileNav />
+            </>
+          )}
         </nav>
       </div>
     </header>

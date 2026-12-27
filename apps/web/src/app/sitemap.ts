@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next';
+import { guideDate } from '@/data/scan-guide';
 import { snapshotGeneratedAt } from '@/lib/stats-seed';
 
 export const dynamic = 'force-static';
@@ -44,7 +45,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${BASE_URL}/developers/`,
-      lastModified: RELEASE_DATE,
+      lastModified: new Date(guideDate),
       changeFrequency: 'weekly',
       priority: 0.8,
     },
