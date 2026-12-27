@@ -26,12 +26,12 @@ interface ScanExperienceProps {
 }
 
 /**
- * Inline scan orchestration for the single-page flow: Lite toggle while idle,
+ * Inline scan orchestration for the single-page flow with
  * real progress while scanning, full dashboard once a result exists.
  * Scans NEVER start without an explicit click.
  */
 export function ScanExperience({ activeResult, isRestored }: ScanExperienceProps) {
-  const { phase, progress, error, startScan, mode, preferredMode, setPreferredMode, durationMs } =
+  const { phase, progress, error, startScan, mode, preferredMode, durationMs, sessionSaveFailed } =
     useScanFlow();
   const [historyOpen, setHistoryOpen] = useState(false);
 
@@ -45,9 +45,7 @@ export function ScanExperience({ activeResult, isRestored }: ScanExperienceProps
     if (params.get('history') === '1') setHistoryOpen(true);
     if (params.get('scan') === '1' || window.location.hash === '#scan') {
       document.getElementById('scan')?.scrollIntoView({
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          ? 'auto'
-          : 'smooth',
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
         block: 'start',
       });
     }
@@ -58,9 +56,7 @@ export function ScanExperience({ activeResult, isRestored }: ScanExperienceProps
     if (phase === 'complete') {
       document.getElementById('result-heading')?.focus({ preventScroll: true });
       document.getElementById('verdict')?.scrollIntoView({
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          ? 'auto'
-          : 'smooth',
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
         block: 'start',
       });
     }
@@ -73,25 +69,6 @@ export function ScanExperience({ activeResult, isRestored }: ScanExperienceProps
 
   return (
     <>
-      {phase === 'idle' && !activeResult && (
-        <div className="container mx-auto flex justify-center px-4 pb-10">
-          <label className="inline-flex cursor-pointer items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-            <input
-              type="checkbox"
-              checked={preferredMode === 'lite'}
-              onChange={e => setPreferredMode(e.target.checked ? 'lite' : 'full')}
-              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-            />
-            <span className="flex flex-col items-start text-left">
-              <span className="font-semibold">Lite mode</span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                Skip audio, fonts and plugin probes for a faster core scan
-              </span>
-            </span>
-          </label>
-        </div>
-      )}
-
       {scanningOrFailed && (
         <div id="scan-live" className="container mx-auto scroll-mt-24 px-4 py-12">
           <ScanProgress
@@ -108,11 +85,24 @@ export function ScanExperience({ activeResult, isRestored }: ScanExperienceProps
       {showDashboard && (
         <div className="container mx-auto px-4 pb-16">
           <SectionNav sections={RESULT_SECTIONS} visible />
+          {sessionSaveFailed && (
+            <p
+              role="status"
+              className="mx-auto mb-4 max-w-xl rounded-xl bg-amber-50 p-4 text-sm text-amber-900"
+            >
+              The server accepted this scan, but this tab could not save a copy. Reloading may lose
+              the result. You do not need to submit again.
+            </p>
+          )}
           {isRestored && (
-            <div className="mx-auto mb-6 flex max-w-xl items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-800 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-200">
-              <span className="inline-flex items-center gap-2">
+            <div className="mx-auto mb-6 flex max-w-xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-800 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-200">
+              <span className="inline-flex min-w-0 items-center gap-2">
                 <History className="h-4 w-4 shrink-0" />
-                Restored from your last scan in this session.
+                <span>
+                  <span className="block">Restored from your last scan in this session.</span>
+                  These counts are from the saved scan. No new scan was sent. A new scan will use{' '}
+                  {preferredMode === 'lite' ? 'Lite' : 'Full'} mode.
+                </span>
               </span>
               <button
                 type="button"

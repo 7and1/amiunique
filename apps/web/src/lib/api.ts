@@ -2,11 +2,7 @@
  * API client for AmiUnique.io Worker API
  */
 
-import type {
-  AnalysisResult,
-  GlobalStats,
-  SelfIPIntelReport,
-} from '@amiunique/core';
+import type { AnalysisResult, GlobalStats, SelfIPIntelReport } from '@amiunique/core';
 import type { ScanSubmission } from './core-signals';
 
 const API_URL =
@@ -409,9 +405,16 @@ export async function submitDeletionRequest(
 
   const json = await response.json().catch(() => ({}));
 
-  if (!response.ok || json.success === false) {
-    const message = json?.message || `Deletion API error: ${response.status}`;
-    throw new Error(message);
+  if (!response.ok || json?.success === false) {
+    throw new Error(json?.message || `Deletion API error: ${response.status}`);
+  }
+  if (
+    json?.success !== true ||
+    json.data?.status !== 'pending' ||
+    typeof json.data.id !== 'string' ||
+    !json.data.id.trim()
+  ) {
+    throw new Error('No valid receipt was returned. We cannot confirm the request.');
   }
 
   return json.data as DeletionStatusResponse;

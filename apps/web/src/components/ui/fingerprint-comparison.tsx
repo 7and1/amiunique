@@ -1,6 +1,5 @@
 'use client';
 
-import { useMemo } from 'react';
 import { ArrowRight, CheckCircle, AlertTriangle, AlertCircle, Clock } from 'lucide-react';
 import type { AnalysisResult } from '@amiunique/core';
 import { getPreviousScan, compareWithPrevious, type FingerprintComparison } from '@/lib/history';
@@ -37,7 +36,7 @@ const summaryConfig: Record<
   minor_changes: {
     icon: AlertTriangle,
     label: 'Minor Changes',
-    description: 'Small session-level changes detected (e.g., network, time).',
+    description: 'Only the full hash differs. Network settings can affect it.',
     color: 'text-amber-600 dark:text-amber-400',
     bgColor: 'bg-amber-50 dark:bg-amber-900/30',
   },
@@ -50,8 +49,9 @@ const summaryConfig: Record<
   },
   device_changed: {
     icon: AlertCircle,
-    label: 'Device Changed',
-    description: 'Hardware fingerprint differs — likely a different device or major system change.',
+    label: 'Hardware signals differ',
+    description:
+      'Hardware or rendering values differ. A browser or driver update can also change these values.',
     color: 'text-red-600 dark:text-red-400',
     bgColor: 'bg-red-50 dark:bg-red-900/30',
   },
@@ -61,11 +61,8 @@ export function FingerprintComparisonPanel({
   currentResult,
   className,
 }: FingerprintComparisonPanelProps) {
-  const comparison = useMemo(() => {
-    const previousScan = getPreviousScan(currentResult.hashes.bronze);
-    if (!previousScan) return null;
-    return compareWithPrevious(currentResult, previousScan);
-  }, [currentResult]);
+  const previousScan = getPreviousScan(currentResult.hashes.bronze);
+  const comparison = previousScan ? compareWithPrevious(currentResult, previousScan) : null;
 
   if (!comparison) {
     return (
@@ -77,7 +74,9 @@ export function FingerprintComparisonPanel({
       >
         <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
           <Clock className="h-4 w-4" />
-          <span>First scan — no previous fingerprint to compare</span>
+          <span>
+            No different fingerprint in local history to compare. Repeat matches share one entry.
+          </span>
         </div>
       </div>
     );
@@ -107,7 +106,7 @@ export function FingerprintComparisonPanel({
 
           <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
             <Clock className="h-3.5 w-3.5" />
-            <span>Last scan: {formatTimeSince(comparison.timeSinceLastScan)}</span>
+            <span>Different result saved {formatTimeSince(comparison.timeSinceLastScan)}</span>
           </div>
 
           {/* Hash comparison grid */}

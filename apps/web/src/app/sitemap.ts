@@ -9,6 +9,7 @@ const BASE_URL = 'https://amiunique.io';
 // Fixed per-release date for editorial pages so the sitemap doesn't churn on
 // every build; data pages use the stats snapshot date instead.
 const RELEASE_DATE = new Date('2026-07-26');
+const PRIVACY_DATE = new Date('2026-12-28');
 const SNAPSHOT_DATE = new Date(snapshotGeneratedAt);
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -51,7 +52,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${BASE_URL}/legal/privacy/`,
-      lastModified: RELEASE_DATE,
+      lastModified: PRIVACY_DATE,
       changeFrequency: 'monthly',
       priority: 0.5,
     },
@@ -63,7 +64,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${BASE_URL}/legal/opt-out/`,
-      lastModified: RELEASE_DATE,
+      lastModified: PRIVACY_DATE,
       changeFrequency: 'monthly',
       priority: 0.5,
     },

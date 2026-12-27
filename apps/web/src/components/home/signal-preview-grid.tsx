@@ -6,6 +6,7 @@ import { BarChart3, Cpu, Fingerprint, Globe } from 'lucide-react';
 import type { AnalysisResult } from '@amiunique/core';
 import { getBrowserDistribution, getScreenDistribution } from '@/lib/api';
 import { Skeleton } from '@/components/ui/skeleton';
+import { hasMeasurement } from '@/lib/signal-availability';
 import { cn } from '@/lib/utils';
 
 type SignalGroup = 'Hardware' | 'Software' | 'Network' | 'Corpus';
@@ -17,7 +18,7 @@ interface SignalCard {
   detail?: string;
 }
 
-type DataTag = 'Your live signals' | 'Live corpus data' | 'Sample data';
+type DataTag = 'Signals in this result' | 'Live corpus data' | 'Sample data';
 
 const groupIcons: Record<SignalGroup, typeof Cpu> = {
   Hardware: Cpu,
@@ -79,13 +80,15 @@ function buildResultCards(result: AnalysisResult): SignalCard[] {
       label: 'Screen',
       value:
         d.hw_screen_width && d.hw_screen_height
-          ? `${d.hw_screen_width}×${d.hw_screen_height} @ ${d.hw_pixel_ratio}x`
+          ? `${d.hw_screen_width}×${d.hw_screen_height}${d.hw_pixel_ratio ? ` @ ${d.hw_pixel_ratio}x` : ''}`
           : '',
     },
     {
       group: 'Software',
       label: 'Fonts hash',
-      value: d.sys_fonts_hash ? d.sys_fonts_hash.slice(0, 10) : '',
+      value: hasMeasurement(d, 'sys_fonts_hash', d.sys_fonts_hash)
+        ? d.sys_fonts_hash.slice(0, 10)
+        : '',
     },
     { group: 'Software', label: 'Platform', value: d.sys_platform },
   ];
@@ -213,7 +216,7 @@ export function SignalPreviewGrid({ result }: { result?: AnalysisResult | null }
   }, [result]);
 
   const cards = result ? buildResultCards(result) : (corpusCards ?? []);
-  const tag: DataTag = result ? 'Your live signals' : corpusTag;
+  const tag: DataTag = result ? 'Signals in this result' : corpusTag;
 
   return (
     <div>

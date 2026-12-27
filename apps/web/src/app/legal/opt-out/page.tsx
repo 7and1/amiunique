@@ -21,8 +21,8 @@ export default function OptOutPage() {
             Request Your Data Deletion
           </h1>
           <p className="text-lg text-slate-600 dark:text-slate-400 max-w-xl mx-auto">
-            Exercise your privacy rights under GDPR and CCPA. Queued requests are normally processed
-            within 24 hours.
+            Requests are processed in hourly batches. We aim to finish within 24 hours. Already
+            recorded aggregate counts may remain. Save your request ID privately for follow-up.
           </p>
         </header>
 
@@ -34,8 +34,8 @@ export default function OptOutPage() {
             <a className="font-medium text-indigo-500" href="mailto:privacy@amiunique.io">
               privacy@amiunique.io
             </a>{' '}
-            with the subject “Delete my AmiUnique fingerprint” and include the bronze hash plus any
-            gold/silver hashes you have.
+            with the subject “Delete my AmiUnique fingerprint”. Include only the selected hash type
+            and value. Keep your full report private. You must send the email yourself.
           </p>
           <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/60 px-4 py-2 text-sm text-muted-foreground dark:border-white/5 dark:bg-white/10">
             <Mail className="h-4 w-4" />

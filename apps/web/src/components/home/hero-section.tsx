@@ -3,11 +3,15 @@
 import { ArrowDown, Fingerprint } from 'lucide-react';
 import { ScanButton } from '@/components/home/scan-button';
 import { LiveCounter } from '@/components/home/live-counter';
+import { useScanFlow } from '@/lib/scan-flow';
+import { useHydrated } from '@/hooks/use-hydrated';
 import { useGlobalStats } from '@/hooks/use-stats';
 import { snapshotGlobal } from '@/lib/stats-seed';
 import { brand, matchExample, scanNotice } from '@/data/scan-guide';
 
 export function HeroSection({ onScanRequest }: { onScanRequest?: () => void }) {
+  const { phase, preferredMode, setPreferredMode } = useScanFlow();
+  const hydrated = useHydrated();
   const { data: stats, error, refresh } = useGlobalStats(snapshotGlobal);
 
   return (
@@ -34,11 +38,28 @@ export function HeroSection({ onScanRequest }: { onScanRequest?: () => void }) {
           </a>
           <div className="mt-6 border-t border-slate-200 pt-5 dark:border-slate-700">
             <p className="mb-4 max-w-lg text-sm leading-6 text-muted-foreground">
-              {scanNotice}{' '}
+              <strong>Runs only when you click a scan button.</strong> {scanNotice}{' '}
               <a href="/legal/privacy/" className="underline underline-offset-2">
                 Privacy policy
               </a>
             </p>
+            {hydrated && (
+              <label className="mb-4 flex cursor-pointer items-start gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  disabled={phase === 'collecting' || phase === 'analyzing'}
+                  checked={preferredMode === 'lite'}
+                  onChange={e => setPreferredMode(e.target.checked ? 'lite' : 'full')}
+                  className="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600"
+                />
+                <span>
+                  <strong>Lite mode</strong>
+                  <span className="block text-sm text-muted-foreground">
+                    Skip audio, fonts, plugin and WebRTC probes. Both modes submit a scan.
+                  </span>
+                </span>
+              </label>
+            )}
             <ScanButton onActivate={onScanRequest} />
             <noscript>A new scan needs JavaScript. The example and guide work without it.</noscript>
           </div>

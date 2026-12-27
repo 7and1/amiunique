@@ -159,8 +159,8 @@ export function VerdictCard({ result, onScanAgain, onOpenHistory }: VerdictCardP
 
       <p className="mb-4 text-lg">
         {analysis.is_unique
-          ? 'This scan is the only exact match in our database.'
-          : 'Other scans in our database share this fingerprint.'}{' '}
+          ? 'At scan time, only this scan matched the full fingerprint.'
+          : 'At scan time, other scans shared this fingerprint.'}{' '}
         A rare match alone cannot establish who you are or show a contradiction between signals.
       </p>
 

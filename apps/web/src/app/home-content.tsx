@@ -30,7 +30,8 @@ export function HomeContent() {
       const stored = sessionStorage.getItem(SCAN_RESULT_KEY);
       if (stored) setRestored(JSON.parse(stored) as AnalysisResult);
     } catch {
-      sessionStorage.removeItem(SCAN_RESULT_KEY);
+      // Browser storage may be disabled. The static guide remains usable.
+      setRestored(null);
     }
   }, []);
 
