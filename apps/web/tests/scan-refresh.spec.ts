@@ -42,3 +42,25 @@ test.describe('restored results never trigger a scan', () => {
     expect(analyzeRequests).toBe(0);
   });
 });
+
+test.describe('public guide without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the exported page displays the example and guide outside loading placeholders', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Read a sample result without scanning' }).click();
+    await expect(page.locator('#read-results')).toContainText('zero other scans');
+    await page.getByRole('link', { name: 'How to read the checks' }).click();
+    await expect(page.locator('#check-guide')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Markdown guide' })).toHaveAttribute(
+      'href',
+      '/index.md'
+    );
+    await page.getByRole('link', { name: 'View aggregate statistics' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Global Fingerprint Statistics' })
+    ).toBeVisible();
+  });
+});
