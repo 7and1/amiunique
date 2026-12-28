@@ -1,72 +1,42 @@
 import {
   Code2,
-  Globe,
   Boxes,
   Server,
-  Zap,
   Shield,
   Clock,
-  Terminal,
-  Copy,
   BookOpen,
-  Cpu,
   Lock,
   ArrowRight,
   CheckCircle2,
 } from 'lucide-react';
-import { HowToJsonLd } from '@/components/seo/json-ld';
 
 export const metadata = {
-  title: 'Browser Fingerprinting API — Free Developer Docs',
+  title: 'Browser fingerprint API and result fields',
   description:
-    'Complete API reference and integration guide for the AmiUnique.io browser fingerprinting API. 80+ dimensions, Three-Lock hashes, free to use.',
-  alternates: { canonical: '/developers' },
+    'Read aggregate statistics or interpret an existing AmiUnique result. Learn which requests write data and how to handle missing evidence.',
+  alternates: { canonical: '/developers/' },
 };
-
-const integrationSteps = [
-  {
-    name: 'Install the SDK',
-    text: 'Add @amiunique/core to your project using pnpm, npm, or yarn package manager.',
-  },
-  {
-    name: 'Collect fingerprint',
-    text: 'Use collectFingerprint() to gather 80+ browser dimensions client-side.',
-  },
-  {
-    name: 'Submit to API',
-    text: 'POST the collected fingerprint data to https://amiunique-api.7and1.workers.dev/api/analyze',
-  },
-  {
-    name: 'Process response',
-    text: 'Receive Three-Lock hashes (Gold, Silver, Bronze) and uniqueness metrics for your application.',
-  },
-];
 
 const endpoints = [
   {
     method: 'POST',
     path: '/api/analyze',
     description:
-      'Submit fingerprint payload and receive Three-Lock hashes with uniqueness metrics.',
+      'Writes a scan record. Only submit with the visitor’s permission. Read counts from result and individual checks from consistency.checks. The example shows selected response fields.',
     response: `{
   "success": true,
-  "data": {
-    "hardware_hash": "a1b2c3...",  // Gold Lock
-    "software_hash": "d4e5f6...",  // Silver Lock
-    "full_hash": "g7h8i9...",      // Bronze Lock
-    "uniqueness": {
-      "hardware": 0.0012,
-      "software": 0.0089,
-      "overall": 0.0003
-    },
-    "verdict": "highly_unique"
+  "result": {
+    "exact_match_count": 1,
+    "total_fingerprints": 2000,
+    "is_unique": true
   }
 }`,
   },
   {
     method: 'POST',
     path: '/api/deletion',
-    description: 'Queue GDPR/CCPA deletion for Gold/Silver/Bronze hashes and get a receipt.',
+    description:
+      'Queues a deletion request. Only the visitor should request deletion using their own hash. A pending receipt does not confirm completion.',
     response: `{
   "success": true,
   "data": {
@@ -81,7 +51,7 @@ const endpoints = [
     method: 'GET',
     path: '/api/stats',
     description:
-      'Global counters including total fingerprints, unique sessions, and device counts.',
+      'Aggregate scans only. unique_sessions counts distinct full hashes and unique_devices counts distinct hardware hashes. Neither field counts people.',
     response: `{
   "success": true,
   "data": {
@@ -110,7 +80,7 @@ const endpoints = [
   {
     method: 'GET',
     path: '/api/stats/daily?days=30',
-    description: 'Time-series data for throughput trends and unique device tracking.',
+    description: 'Daily scan counts and distinct hardware hashes.',
     response: `{
   "success": true,
   "data": {
@@ -125,19 +95,19 @@ const endpoints = [
     method: 'GET',
     path: '/api/stats/os?limit=10',
     description: 'Operating system distribution across all analyzed fingerprints.',
-    response: `{ "success": true, "data": { "distribution": [...] } }`,
+    response: `{ "success": true, "data": { "distribution": [] } }`,
   },
   {
     method: 'GET',
     path: '/api/stats/countries?limit=20',
     description: 'Geographic distribution based on visitor location data.',
-    response: `{ "success": true, "data": { "distribution": [...] } }`,
+    response: `{ "success": true, "data": { "distribution": [] } }`,
   },
   {
     method: 'GET',
     path: '/api/stats/screens?limit=15',
     description: 'Screen resolution distribution for viewport analysis.',
-    response: `{ "success": true, "data": { "distribution": [...] } }`,
+    response: `{ "success": true, "data": { "distribution": [] } }`,
   },
   {
     method: 'GET',
@@ -151,24 +121,14 @@ const endpoints = [
   },
 ];
 
-const collectorSnippet = `import { collectFingerprint } from '@amiunique/core';
-
-// Collect all 80+ dimensions
-const fingerprint = await collectFingerprint();
-
-// Submit to API
-const response = await fetch('https://amiunique-api.7and1.workers.dev/api/analyze', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(fingerprint),
-});
-
-const { data } = await response.json();
-
-console.log('Hardware Hash (Gold):', data.hardware_hash);
-console.log('Software Hash (Silver):', data.software_hash);
-console.log('Full Hash (Bronze):', data.full_hash);
-console.log('Uniqueness:', data.uniqueness.overall * 100 + '%');`;
+const resultSnippet = `// Read an existing response. This function makes no requests.
+function otherMatches(report) {
+  const count = report?.result?.exact_match_count;
+  if (!report?.success || !Number.isSafeInteger(count) || count < 1) {
+    return null; // No usable count
+  }
+  return count - 1;
+}`;
 
 const dimensionCategories = [
   {
@@ -212,11 +172,6 @@ const dimensionCategories = [
 export default function DevelopersPage() {
   return (
     <>
-      <HowToJsonLd
-        name="How to Integrate Browser Fingerprinting with AmiUnique.io"
-        description="Step-by-step guide to integrate browser fingerprinting into your application using the AmiUnique.io SDK and API."
-        steps={integrationSteps}
-      />
       <div className="py-16">
         <div className="container mx-auto max-w-6xl px-4 space-y-16">
           {/* Hero Header */}
@@ -228,129 +183,41 @@ export default function DevelopersPage() {
               Developer Documentation
             </h1>
             <p className="text-lg text-slate-600 dark:text-slate-400 max-w-3xl mx-auto">
-              Integrate browser fingerprinting into your applications with our open-source SDK and
-              globally distributed API. Collect 80+ dimensions and verify uniqueness in under 100ms
-              from anywhere in the world.
+              Read aggregate statistics or interpret a result the visitor already has. A remote
+              request cannot test someone else’s browser or recover a private scan.
             </p>
           </header>
 
-          {/* Key Features */}
-          <section className="grid gap-4 md:grid-cols-4">
-            {[
-              {
-                icon: Zap,
-                label: 'Sub-100ms latency',
-                value: '~80ms',
-                color: 'text-amber-500',
-                bg: 'from-amber-500/10 to-orange-500/5',
-              },
-              {
-                icon: Globe,
-                label: 'Global coverage',
-                value: 'Worldwide',
-                color: 'text-sky-500',
-                bg: 'from-sky-500/10 to-cyan-500/5',
-              },
-              {
-                icon: Cpu,
-                label: 'Dimensions collected',
-                value: '80+',
-                color: 'text-indigo-500',
-                bg: 'from-indigo-500/10 to-purple-500/5',
-              },
-              {
-                icon: Shield,
-                label: 'Rate limiting',
-                value: '10 req/min',
-                color: 'text-emerald-500',
-                bg: 'from-emerald-500/10 to-teal-500/5',
-              },
-            ].map(feat => (
-              <div
-                key={feat.label}
-                className="relative overflow-hidden rounded-2xl border border-white/20 bg-white/80 p-5 shadow-lg backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/80"
+          <section className="mx-auto max-w-3xl space-y-5 leading-7">
+            <h2 className="text-2xl font-semibold">Read a result without sending a scan</h2>
+            <p>
+              For public counts, use{' '}
+              <a
+                className="break-all underline"
+                href="https://amiunique-api.7and1.workers.dev/api/stats"
               >
-                <div className={`absolute inset-0 bg-gradient-to-br ${feat.bg} opacity-50`} />
-                <div className="relative">
-                  <feat.icon className={`h-5 w-5 ${feat.color}`} />
-                  <p className="mt-3 text-2xl font-bold text-slate-900 dark:text-white">
-                    {feat.value}
-                  </p>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{feat.label}</p>
-                </div>
-              </div>
-            ))}
-          </section>
-
-          {/* Quickstart */}
-          <section className="rounded-3xl border border-white/20 bg-white/80 p-8 shadow-lg backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/80">
-            <div className="flex flex-wrap items-center gap-4 mb-8">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-500">
-                <Terminal className="h-6 w-6 text-white" />
-              </div>
-              <div>
-                <p className="text-xs font-medium uppercase tracking-[0.2em] text-indigo-500 dark:text-indigo-400">
-                  Quickstart
-                </p>
-                <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
-                  Get started in 5 minutes
-                </h2>
-              </div>
-            </div>
-
-            {/* Step 1 */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-500 text-sm font-bold text-white">
-                  1
-                </span>
-                <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
-                  Install the collector SDK
-                </h3>
-              </div>
-              <div className="relative">
-                <pre className="rounded-2xl bg-slate-900 p-6 text-sm text-slate-100 overflow-x-auto">
-                  <code>pnpm add @amiunique/core</code>
-                </pre>
-                <button
-                  className="absolute right-4 top-4 rounded-lg bg-slate-800 p-2 text-slate-400 hover:text-white transition-colors"
-                  aria-label="Copy command"
-                >
-                  <Copy className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Step 2 */}
-            <div className="mt-8 space-y-4">
-              <div className="flex items-center gap-3">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-500 text-sm font-bold text-white">
-                  2
-                </span>
-                <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
-                  Collect and analyze fingerprints
-                </h3>
-              </div>
-              <div className="relative">
-                <pre className="rounded-2xl bg-slate-900 p-6 text-sm text-slate-100 overflow-x-auto whitespace-pre-wrap">
-                  <code>{collectorSnippet}</code>
-                </pre>
-                <button
-                  className="absolute right-4 top-4 rounded-lg bg-slate-800 p-2 text-slate-400 hover:text-white transition-colors"
-                  aria-label="Copy code"
-                >
-                  <Copy className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-
-            <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-500/30 dark:bg-amber-500/10">
-              <p className="text-sm text-amber-800 dark:text-amber-200">
-                <strong>Note:</strong> Collectors run entirely in the browser. The normalized
-                payload is then POSTed to the Worker API. Response includes gold/silver/bronze
-                hashes, uniqueness verdicts, and metadata for UI display.
-              </p>
-            </div>
+                GET /api/stats
+              </a>
+              . The response includes data.total_fingerprints and data.updated_at in Unix
+              milliseconds. Use the total from the original result when explaining a scan.
+            </p>
+            <p>
+              A successful POST to /api/analyze returns result, hashes and details at the top level.
+              It can add a record. Never submit a test on behalf of a visitor or log their hashes.
+              For an existing response, subtract the current scan from the exact match count.
+            </p>
+            <pre className="overflow-x-auto rounded-xl bg-slate-950 p-5 text-sm text-slate-100">
+              <code>{resultSnippet}</code>
+            </pre>
+            <p>
+              A return value of zero means no other matching scan. A missing value leaves the count
+              unknown. For a rate limit (429), wait before retrying a read. On a server error,
+              report the result as unavailable. Avoid repeating a submission to recover a missing
+              response.
+            </p>
+            <a className="font-semibold underline" href="/#read-results">
+              See the worked example
+            </a>
           </section>
 
           {/* Three-Lock System */}
@@ -375,7 +242,7 @@ export default function DevelopersPage() {
                   name: 'Gold Lock',
                   subtitle: 'Hardware fingerprint',
                   description:
-                    'Device-level identity based on GPU, screen, audio context, and hardware capabilities. Survives browser reinstalls.',
+                    'Combines rendering, screen, audio and hardware signals. Drivers and browser settings can change the result.',
                   stability: 'Most stable',
                   color: 'from-amber-500 to-yellow-500',
                   border: 'border-amber-500/30',
@@ -384,7 +251,7 @@ export default function DevelopersPage() {
                   name: 'Silver Lock',
                   subtitle: 'Software fingerprint',
                   description:
-                    'Browser-level identity combining plugins, fonts, feature flags, and rendering behavior. Tied to browser installation.',
+                    'Combines browser and platform signals such as fonts, language, time zone and plugins.',
                   stability: 'Stable',
                   color: 'from-slate-400 to-slate-500',
                   border: 'border-slate-400/30',
@@ -393,7 +260,7 @@ export default function DevelopersPage() {
                   name: 'Bronze Lock',
                   subtitle: 'Full fingerprint',
                   description:
-                    'Session-level identity including network factors (IP, ASN, TLS) and all dimensions. Most granular tracking.',
+                    'Combines Gold and Silver with the network ASN, edge location and TLS cipher. Exact matches count this full hash.',
                   stability: 'Session-bound',
                   color: 'from-orange-600 to-amber-700',
                   border: 'border-orange-500/30',
@@ -517,7 +384,7 @@ export default function DevelopersPage() {
                       {endpoint.description}
                     </p>
                     <p className="mt-4 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      Response Example
+                      Example response fields
                     </p>
                     <pre className="mt-2 rounded-xl bg-slate-900 p-4 text-xs text-slate-100 overflow-x-auto">
                       <code>{endpoint.response}</code>
@@ -541,7 +408,7 @@ export default function DevelopersPage() {
               {
                 title: 'Hash Stability',
                 description:
-                  'Keep payload field ordering stable to avoid hash drift. The SDK handles normalization automatically.',
+                  'Updates, browser settings and network changes can alter the hash. A match alone cannot establish identity.',
                 icon: Shield,
                 color: 'from-emerald-500 to-teal-500',
               },
@@ -626,17 +493,17 @@ export default function DevelopersPage() {
 
           {/* CTA */}
           <section className="rounded-3xl border border-white/20 bg-gradient-to-br from-slate-900 to-slate-800 p-8 text-center shadow-lg">
-            <h2 className="text-2xl font-bold text-white">Need enterprise features?</h2>
+            <h2 className="text-2xl font-bold text-white">Review the data policy</h2>
             <p className="mt-2 text-slate-300">
-              Turnstile protection, custom retention policies, dedicated export jobs, and SLA
-              guarantees.
+              Check which signals are sent, how long records are kept and how visitors can request
+              deletion.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
               <a
-                href="mailto:partners@amiunique.io"
+                href="/legal/privacy/"
                 className="inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3 font-semibold text-slate-900 shadow-lg transition-all hover:shadow-xl"
               >
-                Contact Engineering
+                Privacy policy
                 <ArrowRight className="h-4 w-4" />
               </a>
               <a

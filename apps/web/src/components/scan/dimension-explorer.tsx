@@ -15,6 +15,7 @@ import {
   Wifi,
 } from 'lucide-react';
 import type { AnalysisResult } from '@amiunique/core';
+import { hasMeasurement } from '@/lib/signal-availability';
 import { cn, valueToDisplay } from '@/lib/utils';
 import { RarityBadge, estimateRarity, type RarityLevel } from '@/components/ui/rarity-badge';
 
@@ -131,9 +132,9 @@ export function DimensionExplorer({ details, rarityLookup }: DimensionExplorerPr
   return (
     <div>
       <div className="mb-4">
-        <h3 className="text-xl font-semibold">All Dimensions ({totalVisible}+)</h3>
+        <h3 className="text-xl font-semibold">All Dimensions ({totalVisible})</h3>
         <p className="mt-1 text-xs text-muted-foreground">
-          Rarity is estimated from public browser statistics; corpus-based rarity is coming.
+          Field badges are rough estimates. Only the full fingerprint uses the exact match count.
         </p>
       </div>
 
@@ -170,7 +171,8 @@ export function DimensionExplorer({ details, rarityLookup }: DimensionExplorerPr
               <div id={panelId} hidden={!isOpen} className="divide-y border-t">
                 {group.rows.map(({ key, value, label }) => {
                   const lookup = rarityLookup?.[key];
-                  const level = lookup?.level ?? estimateRarity(key, value);
+                  const measured = hasMeasurement(details, key, value);
+                  const level = measured ? (lookup?.level ?? estimateRarity(key, value)) : null;
                   return (
                     <div
                       key={key}
@@ -178,10 +180,15 @@ export function DimensionExplorer({ details, rarityLookup }: DimensionExplorerPr
                     >
                       <div className="flex min-w-0 items-center gap-2">
                         <span className="capitalize text-muted-foreground">{label}</span>
-                        <RarityBadge level={level} showLabel estimated={!lookup} />
+                        {level && <RarityBadge level={level} showLabel estimated={!lookup} />}
                       </div>
-                      <span className="max-w-[40%] truncate text-right font-mono text-xs">
-                        {valueToDisplay(value)}
+                      <span
+                        className={cn(
+                          'max-w-[45%] text-right font-mono text-xs',
+                          measured ? 'truncate' : 'shrink-0'
+                        )}
+                      >
+                        {measured ? valueToDisplay(value) : 'Not measured'}
                       </span>
                     </div>
                   );

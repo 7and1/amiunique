@@ -49,16 +49,20 @@ export function LiveCounter({
           aria-hidden="true"
         />
         <p>
-          <span className="sr-only">Total fingerprints: </span>
+          <span className="sr-only">Recorded scans: </span>
           <span className="font-semibold text-foreground">{count.toLocaleString('en-US')}</span>
-          <span aria-hidden="true"> fingerprints analyzed</span>
-          <span className="sr-only"> fingerprints have been analyzed</span>
+          <span aria-hidden="true"> recorded scans</span>
+          <span className="sr-only"> scans recorded</span>
         </p>
       </div>
-      {updatedLabel && (
-        <span className="text-xs">{hydrated ? `Updated ${updatedLabel}` : '\u00a0'}</span>
-      )}
-      {refresh && (
+      {updatedAt && updatedLabel ? (
+        <span className="text-xs">
+          {hydrated
+            ? `Updated ${updatedLabel}`
+            : `Snapshot from ${new Date(updatedAt).toISOString().slice(0, 10)}`}
+        </span>
+      ) : null}
+      {hydrated && refresh && (
         <span className="text-[11px] text-emerald-700 dark:text-emerald-300">
           Auto-refreshes every {(refreshIntervalMs / 1000).toFixed(0)}s
         </span>

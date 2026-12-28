@@ -24,11 +24,21 @@ const riskTone: Record<string, string> = {
  * Local scan history as a side sheet — data lives in localStorage only
  * and never leaves the browser.
  */
-export function ScanHistoryDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function ScanHistoryDrawer({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const [entries, setEntries] = useState<ScanHistoryEntry[]>([]);
 
+  const [clearFailed, setClearFailed] = useState(false);
   useEffect(() => {
-    if (open) setEntries(readHistory());
+    if (open) {
+      setEntries(readHistory());
+      setClearFailed(false);
+    }
   }, [open]);
 
   return (
@@ -55,11 +65,17 @@ export function ScanHistoryDrawer({ open, onOpenChange }: { open: boolean; onOpe
             </Dialog.Close>
           </div>
           <p id="history-drawer-note" className="px-5 pt-3 text-xs text-muted-foreground">
-            Stored in your browser via localStorage — never uploaded.
+            This browser keeps up to 20 summaries, one per full fingerprint. Clearing local history
+            leaves the result in this tab and the submitted records on the server.{' '}
+            <a className="underline" href="/legal/opt-out/">
+              Request server deletion
+            </a>
           </p>
           <div className="flex-1 space-y-3 overflow-y-auto p-5">
             {entries.length === 0 && (
-              <p className="text-sm text-muted-foreground">No previous scans on this device yet.</p>
+              <p className="text-sm text-muted-foreground">
+                No saved history is available in this browser.
+              </p>
             )}
             {entries.map(entry => (
               <div
@@ -68,14 +84,19 @@ export function ScanHistoryDrawer({ open, onOpenChange }: { open: boolean; onOpe
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-medium">{shortBrowser(entry.browser)}</span>
-                  <span className={`text-xs font-semibold uppercase ${riskTone[entry.trackingRisk] ?? ''}`}>
+                  <span
+                    className={`text-xs font-semibold uppercase ${riskTone[entry.trackingRisk] ?? ''}`}
+                  >
                     {entry.trackingRisk}
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {new Date(entry.createdAt).toLocaleString()} · {entry.uniqueness}
                 </p>
-                <p className="mt-2 truncate font-mono text-[11px] text-muted-foreground" title="Bronze hash">
+                <p
+                  className="mt-2 truncate font-mono text-[11px] text-muted-foreground"
+                  title="Bronze hash"
+                >
                   {entry.hashes.bronze.slice(0, 24)}…
                 </p>
               </div>
@@ -83,16 +104,22 @@ export function ScanHistoryDrawer({ open, onOpenChange }: { open: boolean; onOpe
           </div>
           {entries.length > 0 && (
             <div className="border-t border-white/10 p-5">
+              {clearFailed && <p role="alert">This browser blocked clearing local history.</p>}
               <button
                 type="button"
                 onClick={() => {
-                  clearHistory();
-                  setEntries([]);
+                  try {
+                    clearHistory();
+                    setEntries([]);
+                    onOpenChange(false);
+                  } catch {
+                    setClearFailed(true);
+                  }
                 }}
                 className="inline-flex items-center gap-2 rounded-lg border border-rose-200 px-4 py-2 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50 dark:border-rose-500/30 dark:hover:bg-rose-500/10"
               >
                 <Trash2 className="h-4 w-4" />
-                Clear history
+                Clear local history
               </button>
             </div>
           )}

@@ -36,6 +36,7 @@ interface ScanFlowContextValue {
   preferredMode: ScanMode;
   setPreferredMode: (mode: ScanMode) => void;
   durationMs: number | null;
+  sessionSaveFailed: boolean;
 }
 
 // total: 0 = indeterminate; the first collector callback supplies the real total (23 full / 9 lite)
@@ -58,6 +59,7 @@ export function ScanFlowProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<ScanMode>('full');
   const [preferredMode, setPreferredModeState] = useState<ScanMode>('full');
   const [durationMs, setDurationMs] = useState<number | null>(null);
+  const [sessionSaveFailed, setSessionSaveFailed] = useState(false);
   const scanPromiseRef = useRef<Promise<void> | null>(null);
   const preferredModeRef = useRef<ScanMode>('full');
 
@@ -96,77 +98,91 @@ export function ScanFlowProvider({ children }: { children: ReactNode }) {
     }, 2500);
   }, []);
 
-  const startScan = useCallback((requestedMode?: ScanMode) => {
-    if (scanPromiseRef.current) {
-      return scanPromiseRef.current;
-    }
-    const mode: ScanMode = requestedMode ?? preferredModeRef.current;
-
-    const run = async () => {
-      try {
-        setMode(mode);
-        const startedAt = Date.now();
-        setError(null);
-        setResult(null);
-        setPhase('collecting');
-        setProgress(defaultProgress);
-
-        let submissionId: string | undefined;
-        if (typeof window !== 'undefined') {
-          submissionId = sessionStorage.getItem(SCAN_SUBMISSION_KEY) || window.crypto.randomUUID();
-          sessionStorage.setItem(SCAN_SUBMISSION_KEY, submissionId);
-          sessionStorage.removeItem(SCAN_RESULT_KEY);
-        }
-
-        const corePending = mode === 'full' ? collectCoreSignals() : null;
-        const fingerprint =
-          mode === 'lite'
-            ? await import('./collect-lite').then(m =>
-                m.collectFingerprintLite((dimension, index, total) =>
-                  setProgress({ dimension, index, total })
-                )
-              )
-            : await collectFingerprintWithProgress((dimension, index, total) => {
-                setProgress({ dimension, index, total });
-              });
-
-        setPhase('analyzing');
-        setProgress(prev => ({
-          dimension: 'Analyzing fingerprint…',
-          index: prev.total,
-          total: prev.total,
-        }));
-
-        const submission = corePending
-          ? await withCoreSignals(fingerprint, corePending)
-          : fingerprint;
-        const analysis = await analyzeFingerprint(submission, submissionId);
-        setResult(analysis);
-        if (typeof window !== 'undefined') {
-          sessionStorage.setItem(SCAN_RESULT_KEY, JSON.stringify(analysis));
-          sessionStorage.removeItem(SCAN_SUBMISSION_KEY);
-        }
-        saveToHistory(analysis);
-        setPhase('complete');
-        setDurationMs(Date.now() - startedAt);
-        if (analysis.ip_intel_status === 'pending' && !analysis.ip_intel) {
-          followUpIPIntel(analysis);
-        }
-      } catch (err) {
-        console.error('Fingerprint scan failed:', err);
-        setError(err instanceof Error ? err.message : 'Unexpected scan error');
-        setPhase('error');
-        setDurationMs(null);
+  const startScan = useCallback(
+    (requestedMode?: ScanMode) => {
+      if (scanPromiseRef.current) {
+        return scanPromiseRef.current;
       }
-    };
+      const mode: ScanMode = requestedMode ?? preferredModeRef.current;
 
-    const promise = run().finally(() => {
-      scanPromiseRef.current = null;
-    });
+      const run = async () => {
+        try {
+          setMode(mode);
+          setSessionSaveFailed(false);
+          const startedAt = Date.now();
+          setError(null);
+          setResult(null);
+          setPhase('collecting');
+          setProgress(defaultProgress);
 
-    scanPromiseRef.current = promise;
-    return promise;
-  }, [followUpIPIntel]);
+          let submissionId: string | undefined;
+          if (typeof window !== 'undefined') {
+            try {
+              submissionId =
+                sessionStorage.getItem(SCAN_SUBMISSION_KEY) || window.crypto.randomUUID();
+              sessionStorage.setItem(SCAN_SUBMISSION_KEY, submissionId);
+              sessionStorage.removeItem(SCAN_RESULT_KEY);
+            } catch {
+              throw new Error('Session storage is unavailable. No scan was submitted this time.');
+            }
+          }
+
+          const corePending = mode === 'full' ? collectCoreSignals() : null;
+          const fingerprint =
+            mode === 'lite'
+              ? await import('./collect-lite').then(m =>
+                  m.collectFingerprintLite((dimension, index, total) =>
+                    setProgress({ dimension, index, total })
+                  )
+                )
+              : await collectFingerprintWithProgress((dimension, index, total) => {
+                  setProgress({ dimension, index, total });
+                });
+
+          setPhase('analyzing');
+          setProgress(prev => ({
+            dimension: 'Analyzing fingerprint…',
+            index: prev.total,
+            total: prev.total,
+          }));
+
+          const submission = corePending
+            ? await withCoreSignals(fingerprint, corePending)
+            : fingerprint;
+          const analysis = await analyzeFingerprint(submission, submissionId);
+          setResult(analysis);
+          if (typeof window !== 'undefined') {
+            // A successful submission must not turn into a retry if saving a local copy fails.
+            try {
+              sessionStorage.removeItem(SCAN_SUBMISSION_KEY);
+              sessionStorage.setItem(SCAN_RESULT_KEY, JSON.stringify(analysis));
+            } catch {
+              setSessionSaveFailed(true);
+            }
+          }
+          saveToHistory(analysis);
+          setPhase('complete');
+          setDurationMs(Date.now() - startedAt);
+          if (analysis.ip_intel_status === 'pending' && !analysis.ip_intel) {
+            followUpIPIntel(analysis);
+          }
+        } catch (err) {
+          console.error('Fingerprint scan failed:', err);
+          setError(err instanceof Error ? err.message : 'Unexpected scan error');
+          setPhase('error');
+          setDurationMs(null);
+        }
+      };
+
+      const promise = run().finally(() => {
+        scanPromiseRef.current = null;
+      });
+
+      scanPromiseRef.current = promise;
+      return promise;
+    },
+    [followUpIPIntel]
+  );
 
   const reset = useCallback(() => {
     setPhase('idle');
@@ -188,8 +204,21 @@ export function ScanFlowProvider({ children }: { children: ReactNode }) {
       preferredMode,
       setPreferredMode,
       durationMs,
+      sessionSaveFailed,
     }),
-    [phase, progress, error, result, startScan, reset, mode, preferredMode, setPreferredMode, durationMs]
+    [
+      phase,
+      progress,
+      error,
+      result,
+      startScan,
+      reset,
+      mode,
+      preferredMode,
+      setPreferredMode,
+      durationMs,
+      sessionSaveFailed,
+    ]
   );
 
   return <ScanFlowContext.Provider value={value}>{children}</ScanFlowContext.Provider>;

@@ -59,7 +59,7 @@ export function ResultDashboard({ result, onScanAgain, onOpenHistory }: ResultDa
         >
           Your Fingerprint Analysis
         </h2>
-        <p className="mt-2 text-muted-foreground">Analyzed {dimensionCount}+ dimensions</p>
+        <p className="mt-2 text-muted-foreground">{dimensionCount} fields in this report</p>
       </header>
 
       <RevealSection id="verdict" index={0} className="mx-auto max-w-2xl">
@@ -87,7 +87,11 @@ export function ResultDashboard({ result, onScanAgain, onOpenHistory }: ResultDa
       </RevealSection>
 
       <RevealSection id="consistency" index={4} className="mx-auto max-w-4xl">
-        <ConsistencyReport report={result.consistency} lies={result.lies} />
+        <ConsistencyReport
+          report={result.consistency}
+          lies={result.lies}
+          details={result.details}
+        />
       </RevealSection>
 
       <RevealSection id="dimensions" index={5} className="mx-auto max-w-4xl">

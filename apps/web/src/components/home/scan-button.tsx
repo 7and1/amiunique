@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { Fingerprint, Sparkles, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import clsx from 'clsx';
+import { useHydrated } from '@/hooks/use-hydrated';
 import { useScanFlow } from '@/lib/scan-flow';
 
 interface ScanButtonProps {
@@ -19,6 +20,7 @@ interface ScanButtonProps {
 export function ScanButton({ onActivate }: ScanButtonProps) {
   const { phase, progress, startScan, error } = useScanFlow();
 
+  const hydrated = useHydrated();
   const scanning = phase === 'collecting' || phase === 'analyzing';
   const hasError = phase === 'error';
   const isComplete = phase === 'complete';
@@ -50,15 +52,15 @@ export function ScanButton({ onActivate }: ScanButtonProps) {
     <motion.button
       type="button"
       onClick={handleClick}
-      disabled={scanning}
+      disabled={!hydrated || scanning}
       initial={false}
       animate={{
         width: scanning ? 360 : 280,
       }}
       transition={{ type: 'spring', stiffness: 300, damping: 30 }}
       className={clsx(
-        'group relative inline-flex h-[72px] items-center justify-center overflow-hidden rounded-full transition-all duration-300',
-        'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/40',
+        'group relative inline-flex h-[72px] max-w-full items-center justify-center overflow-hidden rounded-full transition-all duration-300',
+        'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/40 disabled:cursor-default',
         hasError
           ? 'bg-gradient-to-r from-rose-500 via-red-500 to-rose-600'
           : scanning

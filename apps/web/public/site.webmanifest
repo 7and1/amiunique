@@ -1,7 +1,7 @@
 {
-  "name": "AmiUnique.io - Browser Fingerprinting Detection",
+  "name": "AmiUnique",
   "short_name": "AmiUnique",
-  "description": "Discover how unique your browser fingerprint is with 80+ detection dimensions. Free privacy test.",
+  "description": "Compare your browser fingerprint with recorded scans and understand the match count.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
@@ -27,7 +27,11 @@
       "purpose": "any maskable"
     }
   ],
-  "categories": ["privacy", "security", "utilities"],
+  "categories": [
+    "privacy",
+    "security",
+    "utilities"
+  ],
   "lang": "en",
   "dir": "ltr"
 }

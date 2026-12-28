@@ -13,12 +13,12 @@ export const faqs: FAQ[] = [
   {
     question: 'What is browser fingerprinting?',
     answer:
-      'Browser fingerprinting is a technique that collects information about your browser and device to create a unique identifier. This includes your screen resolution, installed fonts, browser plugins, timezone, and many other attributes that, when combined, can identify you across websites — without cookies.',
+      'A browser fingerprint combines signals such as screen size, fonts and language. Sites can use a similar combination to link visits, even without cookies. Different people can share the same settings.',
   },
   {
     question: 'How unique is my browser fingerprint?',
     answer:
-      'It depends on your device. A large-scale INRIA study of around 2 million fingerprints found 35.7% of desktop browsers and 18.5% of mobile browsers were unique, and Slido research measured about 33% for iPhones. Installed fonts, screen configuration, and graphics hardware contribute the most. Run the scan to see how your browser compares against our live dataset.',
+      'Look at Exact matches in a completed scan. One exact match includes the scan you just made. It cannot tell you how many people worldwide have the same settings. The database changes as scans arrive or expire.',
   },
   {
     question: 'Can I prevent browser fingerprinting?',
@@ -33,7 +33,7 @@ export const faqs: FAQ[] = [
   {
     question: 'What are the Three-Lock hashes?',
     answer:
-      'AmiUnique.io summarizes your fingerprint into three hashes of increasing scope: Gold Lock (hardware signals that survive browser reinstalls), Silver Lock (software signals tied to your browser installation), and Bronze Lock (the full session fingerprint including network context like ASN and TLS).',
+      'AmiUnique groups hardware signals under Gold and browser settings under Silver. Bronze combines those two hashes with the network operator number, edge location and TLS cipher. A change to any of those inputs can change the full fingerprint.',
   },
   {
     question: 'Do you store my IP address?',

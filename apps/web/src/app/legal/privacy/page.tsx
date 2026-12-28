@@ -14,7 +14,7 @@ export default function PrivacyPage() {
         <div className="text-center mb-12">
           <Shield className="w-12 h-12 mx-auto text-primary-500 mb-4" />
           <h1 className="text-3xl font-bold mb-2">Privacy Policy</h1>
-          <p className="text-muted-foreground">Last updated: December 24, 2026</p>
+          <p className="text-muted-foreground">Last updated: December 28, 2026</p>
         </div>
 
         <div className="prose prose-slate dark:prose-invert max-w-none">
@@ -24,8 +24,10 @@ export default function PrivacyPage() {
               What We Collect
             </h2>
             <p className="text-muted-foreground mb-4">
-              When you use AmiUnique.io, we collect browser fingerprint data to demonstrate how
-              websites can identify you. This includes:
+              A scan starts when you choose to run it. Full and Lite scans both submit browser
+              details for comparison and storage. Lite skips some probes, including audio, font
+              enumeration and WebRTC. Depending on the mode and browser, the signals vary. Examples
+              include the following.
             </p>
             <ul className="list-disc list-inside space-y-2 text-muted-foreground">
               <li>Canvas, WebGL, and Audio fingerprints</li>
@@ -54,8 +56,8 @@ export default function PrivacyPage() {
                 candidate addresses are removed before the report is stored or returned.
               </li>
               <li>
-                <strong>No Personal Information:</strong> We do not collect your name, email, or any
-                other personally identifiable information unless you voluntarily provide it.
+                <strong>Identifiers:</strong> A scan needs no name or email. Browser fingerprints
+                and their hashes can link repeat observations, so keep them private.
               </li>
               <li>
                 <strong>Secure Processing:</strong> Data is processed securely on our servers for
@@ -83,28 +85,32 @@ export default function PrivacyPage() {
           <section className="mb-12">
             <h2 className="text-xl font-semibold mb-4">Our Analysis Service</h2>
             <p className="text-muted-foreground mb-4">
-              Full scans are also checked by an analysis service that we run on our own server. Our
-              Worker sends it your connection IP, browser signals and connection details such as the
-              TLS version. Your browser never contacts it directly. The service uses the IP only
+              A full scan may include extra signals for a separate check after submission. If those
+              signals are missing, late or too large, the scan can still return a result. Lite skips
+              this check. When it runs, our servers process your connection IP, browser signals and
+              connection details such as the TLS version. The analysis service uses the IP only
               while it handles the request, which includes the IPBot lookup described above. It does
               not write the IP, or a hash of it, to its database. To limit duplicates and abuse, it
               keeps keys derived from the IP with a random daily salt for up to 24 hours.
             </p>
             <p className="text-muted-foreground">
-              It stores the result of a full scan for up to 30 days: one-way fingerprint hashes, the
-              verdict, and general values such as browser family, operating system, graphics card,
-              screen size, CPU cores, memory, time zone, language and connection protocol. It also
-              adds them to daily counts, including how often each fingerprint hash was seen. We keep
-              those counts for up to 13 months.
+              When this check stores a result, it keeps it for up to 30 days. It can include one-way
+              fingerprint hashes, the verdict, and general values such as browser family, operating
+              system, graphics card, screen size, CPU cores, memory, time zone, language and
+              connection protocol. The service can store a result without counting it. Separate
+              rules determine which scans count and may exclude repeat scans. Daily counts show how
+              often each fingerprint hash appears among eligible scans. We keep those counts for up
+              to 13 months. Your report does not confirm whether the extra check ran or whether the
+              service stored or counted its result.
             </p>
           </section>
 
           <section className="mb-12">
             <h2 className="text-xl font-semibold mb-4">WebRTC Leak Test</h2>
             <p className="text-muted-foreground">
-              When you start a full fingerprint scan, your browser contacts Google&apos;s public
-              STUN endpoints solely to test whether WebRTC exposes a different public or local
-              address. Google can observe the source address and request time for that network
+              When a full scan can run the WebRTC check, your browser may contact Google&apos;s
+              public STUN endpoints solely to test whether WebRTC exposes a different public or
+              local address. Google can observe the source address and request time for that network
               exchange. AmiUnique keeps only the derived capability and exposure verdict; candidate
               addresses are removed before the analysis response and D1 persistence.
             </p>
@@ -153,13 +159,27 @@ export default function PrivacyPage() {
           </section>
 
           <section className="mb-12">
+            <h2 className="text-xl font-semibold mb-4">What stays in this browser</h2>
+            <p className="text-muted-foreground">
+              Session storage can restore the last result in this tab without another submission.
+              Local history keeps up to 20 summaries, one per full fingerprint, including hashes,
+              browser details, time and match counts. The browser can keep these beyond the server
+              retention period. Open{' '}
+              <a href="/?history=1#scan" className="underline">
+                History
+              </a>{' '}
+              to clear the local list, or clear this site’s browser data to remove both copies.
+              Server deletion is a separate request.
+            </p>
+          </section>
+
+          <section className="mb-12">
             <h2 className="text-xl font-semibold mb-4">Data Retention</h2>
             <p className="text-muted-foreground">
-              We keep fingerprint records in this site&apos;s database for 90 days and in our
-              analysis service for up to 30 days. After that, individual records are deleted and
-              aggregate statistics remain; the analysis service keeps its daily counts for up to 13
-              months. Completed deletion receipts contain no submitted hash or email and are removed
-              after 30 days. You can request earlier deletion of your data at any time.
+              Daily cleanup removes site scan records older than 90 days and completed deletion
+              receipts older than 30 days. Completed receipts contain no submitted hash or email. A
+              separate full-scan check may retain a result for up to 30 days and daily counts for up
+              to 13 months. You can request earlier deletion.
             </p>
           </section>
 
@@ -177,8 +197,9 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <strong>Right to Deletion:</strong> Request deletion of your fingerprint records.
-                This covers this site&apos;s database and our analysis service. Daily counts that
-                were already recorded may remain until they expire.
+                This covers matching records in this site&apos;s database and our analysis service.
+                A pending receipt confirms that we received your request. It does not confirm
+                removal. Daily counts already recorded may remain until they expire.
               </li>
               <li>
                 <strong>Right to Object:</strong> Contact us if you object to processing or want

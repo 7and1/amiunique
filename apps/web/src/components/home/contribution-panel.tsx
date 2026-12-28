@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { AnalysisResult } from '@amiunique/core';
+import { hasMeasurement } from '@/lib/signal-availability';
 import { cn } from '@/lib/utils';
 import { estimateRarity, type RarityLevel } from '@/components/ui/rarity-badge';
 
@@ -32,8 +33,8 @@ const severityColor = (score: number) => {
 };
 
 function verdictFor(score: number, count: number): string {
-  if (count === 0) return 'No signals collected in this group.';
-  if (score >= 75) return 'Several signals in this group look rare — strong identifying power.';
+  if (count === 0) return 'No measured signals in this group.';
+  if (score >= 75) return 'Some values match rules for uncommon settings.';
   if (score >= 50) return 'A mix of common and distinctive signals adds identifying detail.';
   if (score >= 25) return 'Mostly common values that blend into the crowd.';
   return 'Signals in this group look common.';
@@ -48,7 +49,10 @@ export function ContributionPanel({ details }: { details: AnalysisResult['detail
 
   const categories = CATEGORIES.map(category => {
     const entries = Object.entries(details).filter(
-      ([key]) => !HIDDEN_KEYS.has(key) && category.prefixes.some(prefix => key.startsWith(prefix))
+      ([key, value]) =>
+        !HIDDEN_KEYS.has(key) &&
+        category.prefixes.some(prefix => key.startsWith(prefix)) &&
+        hasMeasurement(details, key, value)
     );
     const score =
       entries.length > 0
@@ -72,8 +76,8 @@ export function ContributionPanel({ details }: { details: AnalysisResult['detail
           </span>
         </h3>
         <p className="mt-1 text-xs text-muted-foreground">
-          Scores are heuristic estimates from public browser statistics, not measurements against
-          the fingerprint corpus.
+          These estimates use rules for individual values. Missing readings are excluded. A higher
+          estimate does not establish identity.
         </p>
       </div>
 
@@ -89,19 +93,21 @@ export function ContributionPanel({ details }: { details: AnalysisResult['detail
               </p>
               <p className="font-mono text-xs text-muted-foreground">{category.count} signals</p>
             </div>
-            <div className="relative mt-6 h-36 w-full overflow-hidden rounded-2xl bg-slate-200/40 dark:bg-slate-800/40">
-              <div
-                className={cn(
-                  'absolute bottom-0 left-0 right-0 rounded-2xl bg-gradient-to-t motion-safe:transition-[height] motion-safe:duration-700 motion-safe:ease-out',
-                  severityColor(category.score)
-                )}
-                style={{ height: revealed ? `${category.score}%` : '0%' }}
-              >
-                <span className="absolute inset-0 flex items-end justify-center pb-3 font-mono text-3xl font-semibold text-white">
-                  {category.score}%
-                </span>
+            {category.count > 0 && (
+              <div className="relative mt-6 h-36 w-full overflow-hidden rounded-2xl bg-slate-200/40 dark:bg-slate-800/40">
+                <div
+                  className={cn(
+                    'absolute bottom-0 left-0 right-0 rounded-2xl bg-gradient-to-t motion-safe:transition-[height] motion-safe:duration-700 motion-safe:ease-out',
+                    severityColor(category.score)
+                  )}
+                  style={{ height: revealed ? `${category.score}%` : '0%' }}
+                >
+                  <span className="absolute inset-0 flex items-end justify-center pb-3 font-mono text-3xl font-semibold text-white">
+                    {category.score}%
+                  </span>
+                </div>
               </div>
-            </div>
+            )}
             <p className="mt-4 text-sm text-muted-foreground">
               {verdictFor(category.score, category.count)}
             </p>

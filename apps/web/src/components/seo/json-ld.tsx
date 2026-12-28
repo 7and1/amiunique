@@ -3,6 +3,7 @@
  * Helps search engines understand our content better
  */
 
+import { brand, guideDate, home, homeTitle } from '@/data/scan-guide';
 import { faqs } from '@/data/faqs';
 
 interface OrganizationJsonLdProps {
@@ -17,14 +18,15 @@ function serializeJsonLd(value: unknown): string {
 }
 
 export function OrganizationJsonLd({
-  name = 'AmiUnique.io',
-  url = 'https://amiunique.io',
+  name = brand,
+  url = home,
   logo = 'https://amiunique.io/logo.png',
   description = 'Browser fingerprinting detection platform with 80+ dimensions',
 }: OrganizationJsonLdProps) {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': `${home}#publisher`,
     name,
     url,
     logo,
@@ -54,9 +56,9 @@ interface WebApplicationJsonLdProps {
 }
 
 export function WebApplicationJsonLd({
-  name = 'AmiUnique.io Browser Fingerprint Scanner',
-  url = 'https://amiunique.io',
-  description = 'Free browser fingerprinting detection tool that analyzes 80+ dimensions to show how unique and trackable your browser is.',
+  name = brand,
+  url = home,
+  description = 'Compare a browser fingerprint with other recorded scans and review conflicting or missing signals.',
   applicationCategory = 'SecurityApplication',
   operatingSystem = 'Web Browser',
   offers = { price: '0', priceCurrency: 'USD' },
@@ -74,6 +76,8 @@ export function WebApplicationJsonLd({
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
+    '@id': `${url}#application`,
+    publisher: { '@id': `${home}#publisher` },
     name,
     url,
     description,
@@ -86,13 +90,38 @@ export function WebApplicationJsonLd({
     },
     featureList,
     browserRequirements: 'Modern web browser with JavaScript enabled',
-    softwareVersion: '2.0',
   };
+
+  const data =
+    url === home
+      ? {
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'WebSite',
+              '@id': `${home}#website`,
+              name: brand,
+              url: home,
+              publisher: { '@id': `${home}#publisher` },
+            },
+            {
+              '@type': 'WebPage',
+              '@id': `${home}#webpage`,
+              name: homeTitle,
+              url: home,
+              isPartOf: { '@id': `${home}#website` },
+              mainEntity: { '@id': schema['@id'] },
+              dateModified: guideDate,
+            },
+            schema,
+          ],
+        }
+      : schema;
 
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }}
     />
   );
 }
@@ -140,8 +169,8 @@ export function BreadcrumbJsonLd({ items }: BreadcrumbJsonLdProps) {
     itemListElement: items.map((item, index) => ({
       '@type': 'ListItem',
       position: index + 1,
-      name: item.name,
-      item: item.url,
+      name: index === 0 && new URL(item.url).href === home ? brand : item.name,
+      item: item.url.endsWith('/') ? item.url : `${item.url}/`,
     })),
   };
 
@@ -212,12 +241,12 @@ export function TestResultJsonLd({
     datePublished: dateCreated || new Date().toISOString(),
     author: {
       '@type': 'Organization',
-      name: 'AmiUnique.io',
+      name: brand,
       url: 'https://amiunique.io',
     },
     publisher: {
       '@type': 'Organization',
-      name: 'AmiUnique.io',
+      name: brand,
       url: 'https://amiunique.io',
       logo: {
         '@type': 'ImageObject',
@@ -274,14 +303,14 @@ export function StatsDatasetJsonLd({
       {
         '@type': 'DataDownload',
         encodingFormat: 'application/json',
-        contentUrl: `${url}#live-api`,
+        contentUrl: 'https://amiunique-api.7and1.workers.dev/api/stats',
       },
     ],
     variableMeasured: ['browser', 'operatingSystem', 'deviceType', 'country', 'screenResolution'],
     datasetTimeInterval: 'P30D',
     includedInDataCatalog: {
       '@type': 'DataCatalog',
-      name: 'AmiUnique.io Fingerprint Statistics',
+      name: `${brand} Fingerprint Statistics`,
       url: 'https://amiunique.io/stats',
     },
     measurementTechnique: 'Browser fingerprint collection with client + edge metadata',
@@ -319,19 +348,9 @@ export function TechArticleJsonLd({
     url,
     datePublished,
     dateModified,
-    author: {
-      '@type': 'Organization',
-      name: 'AmiUnique.io',
-      url: 'https://amiunique.io',
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'AmiUnique.io',
-      logo: {
-        '@type': 'ImageObject',
-        url: 'https://amiunique.io/logo.png',
-      },
-    },
+    author: { '@id': `${home}#publisher` },
+    publisher: { '@id': `${home}#publisher` },
+    isPartOf: { '@id': `${home}#webpage` },
   };
 
   return (

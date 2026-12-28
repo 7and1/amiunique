@@ -26,36 +26,37 @@ export function StatsContent({ initial }: { initial?: StatsSeed }) {
     return <StatsPageSkeleton />;
   }
 
-  const safeStats = stats ?? {
-    total_fingerprints: 0,
-    unique_sessions: 0,
-    unique_devices: 0,
-    updated_at: Date.now(),
-  };
+  if (!stats) {
+    return (
+      <div className="container mx-auto max-w-3xl px-4 py-16">
+        <h1 className="text-3xl font-semibold">Fingerprint statistics are unavailable</h1>
+        <p className="mt-4">
+          Try again later or{' '}
+          <a className="underline" href="/#read-results">
+            read a sample result
+          </a>
+          .
+        </p>
+      </div>
+    );
+  }
 
   const browserList = browsers?.data?.distribution ?? [];
   const osList = os?.data?.distribution ?? [];
   const deviceList = devices?.data?.distribution ?? [];
   const trendList = trends?.trends ?? [];
-  const lastUpdated = safeStats.updated_at ? new Date(safeStats.updated_at) : null;
-  const isCached = Boolean((safeStats as any)?._cached);
+  const lastUpdated = stats.updated_at ? new Date(stats.updated_at) : null;
+  const isCached = Boolean((stats as any)?._cached);
   const sourceLabel =
-    (safeStats as any)?._source === 'edge-cache'
-      ? 'Edge cache'
-      : (safeStats as any)?._source === 'local-cache'
-        ? 'Local cache'
-        : 'Origin';
+    stats === initial?.stats
+      ? 'Saved snapshot'
+      : (stats as any)?._source === 'edge-cache'
+        ? 'Edge cache'
+        : (stats as any)?._source === 'local-cache'
+          ? 'Local cache'
+          : 'Origin';
 
   const hasError = Boolean(error);
-
-  // Calculate week-over-week growth
-  const latestDay = trendList[trendList.length - 1];
-  const firstDay = trendList[0];
-  const weekGrowth =
-    latestDay && firstDay
-      ? ((latestDay.total_visits - firstDay.total_visits) / Math.max(1, firstDay.total_visits)) *
-        100
-      : 0;
 
   return (
     <div className="py-16">
@@ -63,24 +64,29 @@ export function StatsContent({ initial }: { initial?: StatsSeed }) {
         {/* Hero Header */}
         <header className="text-center space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-4 py-1.5 text-sm font-medium text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-400">
-            <Activity className="h-4 w-4" /> Live data from the edge
+            <Activity className="h-4 w-4" /> Aggregate scan data
           </div>
           <h1 className="text-4xl font-bold tracking-tight text-slate-900 dark:text-white md:text-5xl lg:text-6xl">
             Global Fingerprint Statistics
           </h1>
           <p className="text-lg text-slate-600 dark:text-slate-400 max-w-3xl mx-auto">
-            Real-time analytics from{' '}
+            This sample includes{' '}
             <span className="font-semibold text-indigo-600 dark:text-indigo-400">
-              {safeStats.total_fingerprints.toLocaleString('en-US')}
+              {stats.total_fingerprints.toLocaleString('en-US')}
             </span>{' '}
-            browser fingerprints analyzed worldwide.
+            recorded scans, including repeat visits.
           </p>
           {lastUpdated && (
-            <p className="text-xs text-slate-500 dark:text-slate-500 flex items-center gap-3 justify-center">
-              Last updated: {hydrated ? lastUpdated.toLocaleString('en-US') : '—'}
+            <p className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-2 justify-center">
+              Updated{' '}
+              <time dateTime={lastUpdated.toISOString()}>
+                {hydrated
+                  ? lastUpdated.toLocaleString('en-US')
+                  : lastUpdated.toISOString().slice(0, 10)}
+              </time>
               {isCached && (
                 <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
-                  Cached (≤120s)
+                  Cached
                 </span>
               )}
               <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
@@ -90,7 +96,7 @@ export function StatsContent({ initial }: { initial?: StatsSeed }) {
           )}
           {hasError && (
             <div className="flex items-center justify-center gap-3 text-sm text-amber-600 dark:text-amber-300">
-              <span>Live data is temporarily unavailable; showing cached counters.</span>
+              <span>Some updates failed. Check the timestamp before using these totals.</span>
               <button
                 type="button"
                 onClick={refresh}
@@ -109,77 +115,36 @@ export function StatsContent({ initial }: { initial?: StatsSeed }) {
               What Do These Numbers Actually Mean?
             </h2>
 
-            <div className="prose prose-slate dark:prose-invert max-w-none">
-              <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                Here&apos;s the deal. Every time you visit a website, your browser broadcasts a
-                unique combination of signals&mdash;your screen size, installed fonts, graphics
-                card, timezone, and about 80 other data points. We call this your{' '}
-                <strong>browser fingerprint</strong>.
-              </p>
-
-              <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                Think of it like walking into a room. Even without showing your ID, people can
-                identify you by your height, hair color, voice, and the way you walk. Your browser
-                does the same thing online. Research from{' '}
-                <a
-                  href="https://dl.acm.org/doi/fullHtml/10.1145/3178876.3186097"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-indigo-600 dark:text-indigo-400 hover:underline"
-                >
-                  INRIA&apos;s 2.2 million device study
-                </a>{' '}
-                shows that{' '}
-                <strong>35.7% of desktop users have completely unique fingerprints</strong>
-                &mdash;meaning they can be tracked across the web without cookies.
-              </p>
-
-              <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                The statistics below show real patterns from our visitors. You&apos;ll see which
-                browsers dominate, which operating systems are most common, and how device types
-                break down. This isn&apos;t theoretical&mdash;this is actual data from people just
-                like you testing their fingerprints.
-              </p>
-
-              <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                <strong>Why should you care?</strong> Because if you&apos;re using a rare browser/OS
-                combination, you&apos;re easier to track. If you&apos;re in the majority, you blend
-                in with the crowd. The numbers tell the story&mdash;scroll down to see where you
-                might fit in.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-4 pt-2">
-              <div className="inline-flex items-center gap-2 rounded-full bg-indigo-100 px-4 py-2 text-sm font-medium text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-400">
-                <Shield className="h-4 w-4" />
-                80+ dimensions analyzed
-              </div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-4 py-2 text-sm font-medium text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400">
-                <Globe className="h-4 w-4" />
-                Global coverage
-              </div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-4 py-2 text-sm font-medium text-amber-700 dark:bg-amber-500/20 dark:text-amber-400">
-                <Activity className="h-4 w-4" />
-                Real-time updates
-              </div>
-            </div>
+            <p className="leading-7 text-muted-foreground">
+              A full fingerprint combines hardware, browser and network signals. One browser can
+              produce several fingerprints, and different browsers can share the same one. These
+              counts cannot tell you how many people visited or identify anyone.
+            </p>
+            <p className="leading-7 text-muted-foreground">
+              When interpreting an earlier result, use its own total. Scans arrive and expire, so
+              this sample can change.{' '}
+              <a className="font-medium underline" href="/#read-results">
+                See how to read one exact match
+              </a>
+              .
+            </p>
           </div>
         </section>
 
         {/* Hero Stats Grid */}
-        <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {[
             {
-              label: 'Total fingerprints',
-              value: safeStats.total_fingerprints.toLocaleString('en-US'),
+              label: 'Recorded scans',
+              value: stats.total_fingerprints.toLocaleString('en-US'),
               icon: Fingerprint,
-              hint: 'All-time stored',
+              hint: 'Includes repeated scans',
               color: 'text-indigo-500',
               bg: 'from-indigo-500/10 to-purple-500/5',
             },
             {
-              label: 'Unique sessions',
-              value: safeStats.unique_sessions.toLocaleString('en-US'),
+              label: 'Full fingerprints',
+              value: stats.unique_sessions.toLocaleString('en-US'),
               icon: Users,
               hint: 'Distinct bronze hashes',
               color: 'text-sky-500',
@@ -187,22 +152,11 @@ export function StatsContent({ initial }: { initial?: StatsSeed }) {
             },
             {
               label: 'Hardware profiles',
-              value: safeStats.unique_devices.toLocaleString('en-US'),
+              value: stats.unique_devices.toLocaleString('en-US'),
               icon: Shield,
               hint: 'Distinct gold hashes',
               color: 'text-amber-500',
               bg: 'from-amber-500/10 to-orange-500/5',
-            },
-            {
-              label: '7-day growth',
-              value: `${weekGrowth > 0 ? '+' : ''}${weekGrowth.toFixed(1)}%`,
-              icon: TrendingUp,
-              hint: 'Week over week',
-              color: weekGrowth >= 0 ? 'text-emerald-500' : 'text-rose-500',
-              bg:
-                weekGrowth >= 0
-                  ? 'from-emerald-500/10 to-teal-500/5'
-                  : 'from-rose-500/10 to-red-500/5',
             },
           ].map(stat => (
             <div
@@ -311,7 +265,7 @@ export function StatsContent({ initial }: { initial?: StatsSeed }) {
             {
               title: 'Daily Fingerprint Trends',
               description:
-                'Explore the full 30-day history of visits, unique devices, and growth patterns visualized with interactive charts.',
+                'Explore the full 30-day history of visits and distinct hardware profiles visualized with interactive charts.',
               href: '/stats/fingerprints',
               icon: TrendingUp,
               color: 'from-indigo-500 to-purple-500',
