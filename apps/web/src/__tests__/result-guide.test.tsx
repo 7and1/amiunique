@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { GET } from '@/app/index.md/route';
+import { GET as assistantGuide } from '@/app/llms.txt/route';
 import { HeroSection } from '@/components/home/hero-section';
 import { ResultGuide } from '@/components/home/result-guide';
 import { ScanFlowProvider } from '@/lib/scan-flow';
@@ -40,5 +41,26 @@ describe('Reading a result before JavaScript runs', () => {
       if (href.startsWith('#')) expect(page.querySelector(href)).toBeTruthy();
     }
     expect(page.textContent).toContain('up to 90 days');
+  });
+});
+
+describe('Public privacy guidance', () => {
+  it.each([
+    ['text/markdown', GET],
+    ['text/plain', assistantGuide],
+  ] as const)('keeps the %s guide aligned with the dated notice', async (type, get) => {
+    const response = get();
+    const body = await response.text();
+    expect(response.headers.get('content-type')).toBe(`${type}; charset=utf-8`);
+    expect(body).toMatch(/^# AmiUnique/);
+    expect(body).toContain('Updated 2026-12-28');
+    expect(body).toContain('includes the current scan');
+    expect(body).toContain('independent of the optional analysis');
+    expect(body).toContain('Lite skips the separate check');
+    expect(body).toContain('store a result without counting it');
+    expect(body).toContain('may exclude repeat scans');
+    expect(body).toContain('does not confirm removal');
+    expect(body).toContain('https://amiunique.io/legal/privacy/');
+    expect(body).toContain('https://amiunique.io/legal/opt-out/');
   });
 });
